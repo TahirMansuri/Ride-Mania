@@ -703,7 +703,8 @@ paint.side=T.DoubleSide;paint.onBeforeCompile=s=>{s.fragmentShader=s.fragmentSha
 const arc=(cx,cy,r,a,n)=>[...Array(n+1)].map((_,i)=>{const q=a+i/n*Math.PI/2;return[cx+Math.cos(q)*r,cy+Math.sin(q)*r]});
 const rr=(z,wb,wt,y0,y1,rb=.1,rtp=.16,n=3)=>[...arc(wt-rtp,y1-rtp,rtp,0,n),...arc(-wt+rtp,y1-rtp,rtp,Math.PI/2,n),...arc(-wb+rb,y0+rb,rb,Math.PI,n),...arc(wb-rb,y0+rb,rb,Math.PI*1.5,n)].map(p=>[p[0],p[1],z]);
 const rt=(y,w,z0,z1,r=.2,n=3)=>[...arc(w-r,z1-r,r,0,n),...arc(-w+r,z1-r,r,Math.PI/2,n),...arc(-w+r,z0+r,r,Math.PI,n),...arc(w-r,z0+r,r,Math.PI*1.5,n)].map(p=>[p[0],y,p[1]]);
-function man(b,x,y,z,o){if(o.drv&&(noDriver||empty))return b.fin(PAINT);const {shirt='#e8e2d4',pants='#2f3b55',hands,feet,lean=0,skin=SKIN,hair='#17110f',cap}=o,s=y+.62,sz=z+lean;b.fin(CLOTH);
+let PPL=null;const SHOPMEN=[];
+function man(b,x,y,z,o){if(o.drv&&(noDriver||empty))return b.fin(PAINT);if(PPL){PPL.push({x,y,z,o});return b.fin(PAINT)}const {shirt='#e8e2d4',pants='#2f3b55',hands,feet,lean=0,skin=SKIN,hair='#17110f',cap}=o,s=y+.62,sz=z+lean;b.fin(CLOTH);
   b.loft([[.0,.23,.17,0],[.18,.24,.18,.15],[.42,.27,.17,.7],[.6,.25,.15,1],[.68,.1,.09,1]].map(([h,w,d,l])=>[...Array(10)].map((_,k)=>{const q=k/10*6.2832;return[x+Math.cos(q)*w,y+h,z+lean*l+Math.sin(q)*d]})),shirt);
   b.tube([[x,s,sz],[x,s+.2,sz+.02]],.075,skin);face(b,x,s+.35,sz+.03,{skin,hair,beard:1,hat:o.hat});b.fin(CLOTH);
   if(cap)b.fin(cap[1]||CLOTH).add('orb',x,s+.44,sz+.0,.46,.42,.48,cap[0]).fin(CLOTH);
@@ -849,13 +850,13 @@ function paintDecals(){if(decalMat.map)decalMat.map.dispose();decalMat.map=textT
 paintDecals();
 function decalMesh(b){const pos=[],uv=[];for(const [i,m,w] of b.d)signQuad(m,w,w/4,i,pos,uv);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 const cache={};
-const mesh=(g,mt=solid)=>{const m=new T.Mesh(g,mt);m.castShadow=true;return m};
+const mesh=(g,mt=solid)=>{const m=new T.Mesh(g,g.userData.mat||mt);m.castShadow=true;return m};
 // traffic: full model near the player, light model far away
-function trafficMesh(type,col,bare){const k=type+col+(bare?'-':'');if(!cache[k]){empty=noFare=!!bare;const {b,W,st}=vehicle(type,col);empty=noFare=false;for(const w of W)wheelInto(b,w.x,w.r,w.z,w.r,w.w,st,false);
+function trafficMesh(type,col,bare){const k=type+col+(bare?'-':'');if(!cache[k]){empty=noFare=!!bare;const L=PPL=[],{b,W,st}=vehicle(type,col);PPL=null;empty=noFare=false;for(const w of W)wheelInto(b,w.x,w.r,w.z,w.r,w.w,st,false);
     const lo=new Body(),h=SPEC[type],c=Array.isArray(col)?col[0]:col,top=Array.isArray(col)?col[1]:col,H={bike:1.9,auto:2.05,car:1.72,jeep:2.05,bus:3.4,truck:3,tractor:3.2}[type],y=H*.52;
     if(type==='bike')lo.bx(0,.7,0,.3,.6,2.1,c).bx(0,1.5,-.3,.5,1,.4,'#25608c');else if(type==='tractor')lo.bx(0,1.2,.6,.9,.9,2.7,c).bx(0,1.4,-.8,2.2,.6,1.5,c).bx(0,3.2,-.7,1.6,.12,1.8,'#ffd43b').bx(0,2.1,-.8,.5,.9,.4,'#f3ead8');else lo.bx(0,(y+.4)/2,0,h.hw*1.9,y-.4,h.hl*1.95,c).fin(GLASS).bx(0,(y+H)/2-.05,type==='car'?-.35:0,h.hw*1.7,H-y-.1,h.hl*(type==='car'?1.4:1.85),'#2a3942').fin(PAINT).bx(0,H-.05,type==='car'?-.35:0,h.hw*1.75,.18,h.hl*(type==='car'?1:1.85),top);
-    for(const w of W)lo.add('cyl',w.x,w.r,w.z,w.r*2,w.w,w.r*2,'#19191b',0,0,Math.PI/2);cache[k]=[b.geo(),extras(b),lo.geo()]}
-  const [hi,dg,lo]=cache[k],m=mesh(hi,paint),d=dg.clone();m.add(d);m.lod=far=>{const g=far?lo:hi;if(m.geometry!==g){m.geometry=g;d.visible=!far}};return m}
+    for(const w of W)lo.add('cyl',w.x,w.r,w.z,w.r*2,w.w,w.r*2,'#19191b',0,0,Math.PI/2);cache[k]=[b.geo(),extras(b),lo.geo(),L]}
+  const [hi,dg,lo,ppl]=cache[k],m=mesh(hi,paint),d=dg.clone();m.add(d);NPC.fill(d,ppl);m.lod=far=>{const g=far?lo:hi;if(m.geometry!==g){m.geometry=g;d.visible=!far}};return m}
 /* --- driver's seat view: interior, turning wheel or handlebar, gripping hands, dials and stereo --- */
 let noDriver=false,noFare=false,empty=false;     // noFare: the player's own car starts without a passenger
 const dialTex=rpm=>textTex(256,256,x=>{x.fillStyle='#0d0e11';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.strokeStyle='#c9ccd0';x.lineWidth=6;x.stroke();for(let i=0;i<=28;i++){const a=-2.2+i/28*4.4,m=i%4===0,s=Math.sin(a),c=-Math.cos(a);x.strokeStyle=i>22?'#ff5a3c':'#fff';x.lineWidth=m?6:3;x.beginPath();x.moveTo(128+s*112,128+c*112);x.lineTo(128+s*(m?88:100),128+c*(m?88:100));x.stroke();if(m){x.fillStyle='#fff';x.font='700 25px sans-serif';x.fillText(rpm?i/4:i*5,128+s*66,128+c*66)}}x.fillStyle='#8fd3ff';x.font='700 22px sans-serif';x.fillText(rpm?'RPM x1000':'km/h',128,196)});
@@ -926,8 +927,8 @@ void main(){vec2 p=vU,uv=gl_FragCoord.xy/uR;vec2 ag=age(p);float sx=dFdx(p.x)<0.
 const bladeM=new T.MeshLambertMaterial({vertexColors:true,transparent:true});bladeM.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=1.;')};   // the fourth colour value holds the finish, not the opacity
 // the picture drawn so far is copied once, just before the glass
 const seen=new T.Vector2(),seen0=new T.Vector2();function glassCopy(q){q.getDrawingBufferSize(seen);const u=dropM.uniforms;if(!u.uF.value||!u.uR.value.equals(seen)){if(u.uF.value)u.uF.value.dispose();const t=u.uF.value=new T.FramebufferTexture(seen.x,seen.y);t.magFilter=T.LinearFilter;t.generateMipmaps=q.capabilities.isWebGL2;t.minFilter=t.generateMipmaps?T.LinearMipmapLinearFilter:T.LinearFilter;u.uR.value.copy(seen)}q.copyFramebufferToTexture(seen0,u.uF.value);if(u.uF.value.generateMipmaps){const gl=q.getContext();q.state.bindTexture(gl.TEXTURE_2D,q.properties.get(u.uF.value).__webglTexture);gl.generateMipmap(gl.TEXTURE_2D);q.state.unbindTexture()}}
-function playerMesh(type,col=SPEC[type].col){if(type==='foot')return footMesh();noFare=true;const real=type==='bike'&&MAN.ready;empty=real;const seat=type!=='jeep'&&type!=='truck',g=new T.Group(),{b,W,st}=vehicle(type,col),body=new T.Group();g.outer=new T.Group();g.outer.add(mesh(b.geo(),paint),extras(b));if(real)seatRider(g);empty=false;body.add(g.outer);
-  noDriver=true;const nb=seat?vehicle(type,col).b:null;noDriver=noFare=false;g.inner=new T.Group();if(nb){const nx=extras(nb);nx.children.forEach(q=>q.material=clearIn);g.inner.add(mesh(nb.geo(),paint),nx);g.ck=cockpit(type,g.inner)}/* jeep and truck have no driver's seat view */g.inner.visible=false;body.add(g.inner);
+function playerMesh(type,col=SPEC[type].col){if(type==='foot')return footMesh();noFare=true;const real=type==='bike'&&MAN.ready;empty=real;const seat=type!=='jeep'&&type!=='truck',g=new T.Group(),L=PPL=[],{b,W,st}=vehicle(type,col),body=new T.Group();PPL=null;g.outer=new T.Group();g.outer.add(mesh(b.geo(),paint),extras(b));if(real)seatRider(g);else NPC.fill(g.outer,L,true);empty=false;body.add(g.outer);
+  noDriver=true;PPL=[];const nb=seat?vehicle(type,col).b:null;PPL=null;noDriver=noFare=false;g.inner=new T.Group();if(nb){const nx=extras(nb);nx.children.forEach(q=>q.material=clearIn);g.inner.add(mesh(nb.geo(),paint),nx);g.ck=cockpit(type,g.inner)}/* jeep and truck have no driver's seat view */g.inner.visible=false;body.add(g.inner);
   const bl={bike:[0,.97,-1.21],auto:[.6,.86,-1.54],car:[.76,.83,-2.22],tractor:[1.1,1.62,-1.45],bus:[1.08,1.05,-5.76],jeep:[.8,1.02,-2.27],truck:[1,.95,-4.2]}[type];g.brake=new T.Group();for(const q of bl[0]?[-1,1]:[1]){const m=new T.Mesh(tpl.ball,new T.MeshBasicMaterial({color:'#ff3b2f',toneMapped:false}));m.scale.set(.2,.24,.06);m.position.set(q*bl[0],bl[1],bl[2]);g.brake.add(m)}body.add(g.brake);
   if(type==='car'){ // front left door that swings open for the passenger, over a dark opening
     const o=new Body(),d=new Body(),c=col;o.fin(CLOTH).add('box',1.004,.76,.34,.02,.6,1.02,'#101114');d.fin(PAINT).bx(.02,.76,-.52,.05,.62,1.04,c).fin(PLASTIC).add('box',.0,.76,-.52,.02,.5,.94,'#3a3d44').add('box',.05,.62,-.52,.02,.07,1.0,INK).fin(CHROME).add('box',.055,.9,-.86,.03,.05,.22,STEEL);
@@ -944,7 +945,7 @@ function playerMesh(type,col=SPEC[type].col){if(type==='foot')return footMesh();
 const FRUIT=[['#f08a1c','#f0b01c'],['#d42c2c','#7fae2e'],['#ffd93b','#ffe88a'],['#4f9a2f','#d8432f']];
 function cartMesh(i){const k='cart'+i;if(!cache[k]){const b=new Batch(),f=FRUIT[i],a=AWN[i];b.add('box',0,.95,0,1.5,.14,2.3,'#8a5a34').add('box',.72,1.08,0,.08,.2,2.3,a).add('box',-.72,1.08,0,.08,.2,2.3,a);for(const [x,z] of [[.75,.7],[-.75,.7],[.75,-.7],[-.75,-.7]])b.add('cyl',x,.45,z,.9,.1,.9,'#2c2723',0,0,1.57);for(let x=-2;x<3;x++)for(let z=-3;z<4;z++)b.add('blob',x*.27,1.16+((x+z)&1)*.07,z*.29,.3,.3,.3,f[(x*3+z)&1]);b.add('cyl',0,1.9,0,.07,1.9,.07,'#dddddd').add('cone',0,2.95,0,2.9,.65,2.9,a);cache[k]=b.geo()}return mesh(cache[k])}
 /* --- people and animals: jointed limbs, a walk cycle of ready-made poses, several outfits --- */
-const POSES=10;
+const POSES=14;
 Body.prototype.limb=function(pts,rad,color,seg=8){const V=pts.map(p=>new T.Vector3(...p)),R=[];V.forEach((p,i)=>{const t=V[Math.min(V.length-1,i+1)].clone().sub(V[Math.max(0,i-1)]).normalize(),a=new T.Vector3(1,0,0);a.addScaledVector(t,-a.dot(t));if(a.lengthSq()<.02)a.set(0,0,1).addScaledVector(t,-t.z);a.normalize();const b=t.clone().cross(a),r=rad[i];R.push([...Array(seg)].map((_,k)=>{const q=k/seg*6.2832,c=Math.cos(q)*r,s=Math.sin(q)*r;return[p.x+a.x*c+b.x*s,p.y+a.y*c+b.y*s,p.z+a.z*c+b.z*s]}))});return this.loft(R,color)};
 const oval=(x,y,z,w,d,n=12)=>[...Array(n)].map((_,k)=>{const q=k/n*6.2832;return[x+Math.cos(q)*w,y,z+Math.sin(q)*d]});          // level outline
 const hoop=(z,y,w,h,n=12)=>[...Array(n)].map((_,k)=>{const q=k/n*6.2832;return[Math.cos(q)*w,y+Math.sin(q)*h,z]});               // upright outline
@@ -993,7 +994,7 @@ function human(o,ph,amp=1,sit=0){const b=new Body(),{skin,f}=o,sw=Math.sin(ph)*a
   b.fin(PLASTIC).limb([[0,S+.02,z1],[0,S+.15,z1+.03]],[.062,.055],skin);face(b,0,S+.27,z1+.04,o);
   if(o.braid)b.fin(CLOTH).limb([[0,S+.2,-.14],[.02,S-.02,-.17],[.03,S-.3,-.17]],[.05,.042,.018],'#17110f',6);
   return b.fin(PAINT)}
-function pedGeos(i){const k='folk'+i;return cache[k]=cache[k]||[...Array(POSES)].map((_,q)=>human(FOLK[i],q/POSES*6.2832).geo())}
+function pedGeos(i){const k='folk'+i;return cache[k]=cache[k]||[...Array(POSES)].map((_,q)=>hGeo(FOLK[i],q/POSES*6.2832))}
 function pedMesh(n){const g=pedGeos(n%FOLK.length),m=mesh(g[0],paint);m.poses=g;return m}
 
 const DOGS=[['#b9823f','#ead9b8'],['#26211f','#efe9df'],['#7a4a2a','#c99a62']],ASSES=[['#8c8378','#e6dfd2'],['#6d5d50','#d9cdbb']];
@@ -1067,6 +1068,112 @@ TREE.forEach((_,t)=>new NearSet(trees.filter(q=>q.t===t),treeModel(t,true),treeM
 // lamp posts
 {const m=hi=>{const b=new Body(),s=hi?8:4;b.fin(.5).limb([[0,0,0],[0,.5,0],[0,.52,0],[0,7.4,0]],[.17,.17,.12,.08],'#9aa0a4',s);if(hi)b.limb([[0,6.6,0],[0,7.5,.12],[0,7.85,.7],[0,7.8,1.7],[0,7.72,2.0]],[.05,.05,.045,.04,.04],'#9aa0a4',6).bx(0,7.68,2.3,.42,.16,.85,'#d8dcde').bx(0,1.5,.16,.3,.45,.16,'#6f7b80').add('box',0,7.08,0,1.5,.09,.09,'#5e4c38');else b.add('box',0,7.7,1.1,.09,.09,2.3,'#9aa0a4');if(hi)for(const x of [-.6,0,.6])b.fin(PLASTIC).add('cyl',x,7.17,0,.1,.16,.1,'#7a3b2a');return[[b.geo(),solid4,hi]]};new NearSet(lampPosts,m(true),m(false),90,320,60,170)}
 
+/* ============ 10a. REAL PEOPLE ============
+   The player and the owner of a taken vehicle are true human models with bones (man.js; MakeHuman, CC0). Nothing is recorded: every frame a
+   pose is worked out from the speed, the feet stay planted on the road while they carry weight, and knees and elbows bend to reach.
+   Until man.js has arrived, or without it, the simple figures are used.
+   A pose is 26 numbers: hip x y z, pelvis turn, pelvis roll, lean, side lean, chest turn, nod, head turn, arm (swing, elbow, out) left and right,
+   foot (x y z turn pitch) left and right. +z is ahead, +x the left hand. */
+const MAN=(()=>{const ME2={me:1,own:1},MS=.94,SZ=1.29,V=T.Vector3,Q=T.Quaternion,UP=new V(0,1,0),FW=new V(0,.1,1),a=new V(),b=new V(),c=new V(),d=new V(),po=new V(),h1=new V(),h2=new V(),h3=new V(),kn=new V(),E=new T.Euler(),M4=new T.Matrix4(),qi=new Q(),qh=new Q(),qp=new Q(),qc=new Q(),bank={},S=Math.sin,C=Math.cos;
+ const basis=(out,y,z)=>{b.copy(y).negate().normalize();c.copy(z).addScaledVector(b,-z.dot(b)).normalize();a.crossVectors(b,c);return out.setFromRotationMatrix(M4.makeBasis(a,b,c))};
+ const smooth=k=>k<=0?0:k>=1?1:k*k*(3-2*k),mix=(p,q,k)=>k<=0?p:k>=1?q:p.map((v,i)=>v+(q[i]-v)*k);
+ function load(D,tex){const t=atob(D.bin),u8=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u8[i]=t.charCodeAt(i);const buf=u8.buffer;
+  for(const k in D.m){const m=bank[k]=D.m[k],l=m.l,n=l.n;for(const j in m.J)m.J[j]=new V(...m.J[j]);for(const s in m.grip)for(const j in m.grip[s])m.grip[s][j]=new V(...m.grip[s][j]);
+   const p=new Uint16Array(buf,l.p,n*3),nn=new Int8Array(buf,l.nn,n*4),u=new Uint16Array(buf,l.u,n*2),K=new Uint8Array(buf,l.k,n),w=new Uint8Array(buf,l.w,n*4),A=[3,3,2,3,4].map(q=>new Float32Array(n*q)),[X,N,U,Co,W]=A;
+   for(let i=0;i<n;i++){const cl=K[i]===1&&ME2[k],v=u[i*2+1]/65535,ao=nn[i*4+3]/127;for(let q=0;q<3;q++){N[i*3+q]=nn[i*4+q]/127;X[i*3+q]=m.mn[q]+p[i*3+q]/65535*(m.mx[q]-m.mn[q])+(cl?N[i*3+q]*(v<.41?.0055:-.001):0);Co[i*3+q]=q?.34+.66*ao:.4+.6*ao}U[i*2]=ME2[k]?u[i*2]/65535+(cl?1:0):K[i]?K[i]+.004+u[i*2]/65535*.99:u[i*2]/65535;U[i*2+1]=v;for(let q=0;q<4;q++)W[i*4+q]=w[i*4+q]/255}
+   const g=m.g=new T.BufferGeometry();['position','normal','uv','color','skinWeight'].forEach((s,i)=>g.setAttribute(s,new T.BufferAttribute(A[i],[3,3,2,3,4][i])));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,l.j,n*4),4));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,l.i,l.t*3),1));
+   const J=m.J,B=m.rest={};m.len={};for(const s of ['Left','Right']){for(const [x,y,z] of [['Arm','ForeArm','Hand'],['UpLeg','Leg','Foot']]){const A=J[s+x],C=J[s+y],E=J[s+z],pole=C.clone().sub(A.clone().add(E).multiplyScalar(.5));B[s+x]=basis(new Q(),C.clone().sub(A),pole).invert();B[s+y]=basis(new Q(),E.clone().sub(C),pole).invert();m.len[s+x]=A.distanceTo(C)*MS;m.len[s+y]=C.distanceTo(E)*MS}}
+   if(!ME2[k]){m.raw={n,P:X,N,U,W,J:new Uint8Array(buf,l.j,n*4),C:Uint8Array.from(Co,(v,i)=>v*255),I:new Uint16Array(buf,l.i,l.t*3)};continue}const mt=m.mat=new T.MeshStandardMaterial({map:tex[k],normalMap:tex.folds,normalScale:new T.Vector2(1.4,-1.4),vertexColors:true,alphaTest:.42,roughness:.85,side:T.DoubleSide,shadowSide:T.BackSide});m.top={value:new T.Color()};m.leg={value:new T.Color()};
+   mt.onBeforeCompile=s=>{s.uniforms.uCloth={value:tex.cloth};s.uniforms.uTop=m.top;s.uniforms.uLeg=m.leg;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uCloth;uniform vec3 uTop,uLeg;')
+    .replace('#include <map_fragment>','vec4 sA=texture2D(map,vMapUv),sB=texture2D(uCloth,vMapUv-vec2(1.,0.));float isC=step(1.,vMapUv.x);diffuseColor*=mix(sA,vec4(sB.rgb*mix(uTop,uLeg,step(.41,vMapUv.y)),1.),isC);')
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=.88;if(vMapUv.x<.5)roughnessFactor=.55;else if(vMapUv.x<.625&&vMapUv.y>.75&&vMapUv.y<.875)roughnessFactor=.15;')
+    .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*isC;'))}}}
+ /* one foot over a full cycle u: heel down, flat, up on the toe, then swung forward */
+ const foot=(u,x,o)=>{u-=Math.floor(u);const at=q=>{const r=-o.heel*(1-smooth(q/.2))+o.toe*smooth((q-.52)/.48),s=S(r),k=C(r),z=lerp(o.zf,o.zb,q);return r<0?[.07*k-.05*s,z-.05+.07*s+.05*k,r]:[.07*k+.13*s,z+.13+.07*s-.13*k,r]};
+  if(u<o.duty){const q=at(u/o.duty);return[x,q[0],q[1],x*.9,q[2]]}
+  const q=(u-o.duty)/(1-o.duty),A=at(1),B=at(0),e=smooth(q);return[x,lerp(A[0],B[0],e)+o.lift*S(Math.PI*Math.pow(q,.85)),lerp(A[1],B[1],q*.35+e*.65),x*.9,lerp(A[2],B[2],smooth(q*1.25))+o.kick*S(Math.PI*Math.min(1,q*1.35))*(1-q)]};
+ const WK=v=>{const k=clamp(v/1.5,.3,1.15);return{duty:.62,zf:.36*k,zb:-.47*k,heel:.32*k,toe:.62*k,lift:.045,kick:.25,h:.838,bob:.014,sway:.022,cy:.1,py:-.09*k,arm:.42*k,el:.3,ex:.22,lean:.035}},RN=v=>({duty:.31,zf:.3,zb:-.54,heel:.05,toe:.85,lift:.27,kick:.75,h:.8,bob:-.034,sway:.008,cy:.24,py:-.12,arm:.8,el:1.5,ex:.35,lean:.17+.015*v});
+ const cycle=(ph,o)=>{const u=ph/6.2832,k=C(ph),m=C((u-o.duty/2)*6.2832);return[o.sway*m,o.h+o.bob*C((u-o.duty/2)*12.566),-.01,o.py*k,.03*m,o.lean,0,o.cy*k,0,0,.02-o.arm*k,o.el+o.ex*Math.max(0,-k),.1,.02+o.arm*k,o.el+o.ex*Math.max(0,k),.1,...foot(u,.085,o),...foot(u+.5,-.085,o)]};
+ const POSE={idle:t=>{const s=S(t*.55),w=.5+.5*clamp(s*2.2,-1,1),br=S(t*1.6);return[lerp(-.035,.035,w),.848+br*.003,0,lerp(.07,-.07,w),lerp(.035,-.035,w),.015+br*.008,0,S(t*.4)*.05,.02+S(t*.31)*.04,S(t*.37)*.35*Math.max(0,S(t*.21)),.05+br*.01,.26,.13,.03,.3,.13,.12,.07,.03,.3,0,-.12,.07,-.02,-.3,0]},
+  crouch:()=>[0,.72,-.05,0,0,.5,0,0,-.1,0,.75,.7,.2,.75,.7,.2,.12,.07,.12,.1,0,-.12,.16,-.2,-.1,.5],
+  // stepping over a sill: one leg high and ahead, a hand on the frame
+  step:s=>{const L=[.1,.46,.34,0,-.15],R=[.1,.07,-.12,0,.1],m=q=>[-q[0],...q.slice(1)];return[0,.78,-.02,0,s*.08,.42,s*.1,0,.05,0,s>0?1.5:.5,.5,.2,s>0?.5:1.5,.5,.2,...(s>0?[...L,...m(R)]:[...R,...m(L)])]},
+  sit:()=>[0,.5,0,0,0,.05,0,0,.02,0,.75,.75,.1,.75,.75,.1,.11,.12,.42,.1,0,-.11,.12,.42,-.1,0],
+  ride:()=>[0,.9,-.02,0,0,.24,0,0,-.1,0,1,.5,.2,1,.5,.2,.15,.385,.215,.12,.1,-.15,.385,.215,-.12,.1],
+  pulled:k=>[0,.76,0,0,0,.42*k,0,.15*k,-.25,0,1.25,.45,.35,1.0,.6,.45,.12,.07,.16,.1,0,-.12,.12,-.24,-.1,.35],
+  shout:t=>[.02,.845,0,0,0,.1+.05*S(t*9),0,.12*S(t*4.5),-.06,0,1.35+.3*S(t*9),1.0,.25,.35,1.5,.6,.13,.07,.12,.25,0,-.13,.07,-.08,-.35,0],
+  ask:t=>[0,.846,0,0,0,.09,0,.05*S(t*3),.02,0,.55+.12*S(t*4),1.15,.2,.55+.12*S(t*4+.7),1.15,.2,.12,.07,.05,.2,0,-.12,.07,-.03,-.25,0],
+  // braced against the vehicle, pulling
+  haul:k=>[0,.8-.03*k,-.06*k,0,0,.3-.42*k,0,0,0,0,1.3,.4+.5*k,.12,1.3,.4+.5*k,.12,.13,.07,.24,.2,0,-.14,.07,-.26,-.3,0]};
+ class Person{constructor(k){const m=this.m=bank[k],g=this.g=new T.Group();this.bones=m.bones.map(()=>{const q=new T.Bone();q.scale.setScalar(MS);g.add(q);return q});this.b=Object.fromEntries(m.bones.map((n,i)=>[n,this.bones[i]]));
+   const x=this.mesh=new T.SkinnedMesh(m.g,m.mat);x.bind(new T.Skeleton(this.bones,m.bones.map(n=>new T.Matrix4().makeTranslation(-m.J[n].x,-m.J[n].y,-m.J[n].z))),new T.Matrix4());x.castShadow=x.receiveShadow=true;x.frustumCulled=false;x.userData.keep=true;g.add(x);g.scale.setScalar(SZ);this.ph=0;this.v=0;this.t=Math.random()*9;this.now=null;this.reach=[null,null];this.rw=0;this.set(POSE.idle(0))}
+  wear(top,leg='#ffffff'){this.m.top.value.set(top);this.m.leg.value.set(leg);return this}
+  next(f,t){const A=this.b[f],J=this.m.J;return this.b[t].position.copy(J[t]).sub(J[f]).multiplyScalar(MS).applyQuaternion(A.quaternion).add(A.position)}
+  limb(n1,n2,n3,to,pole){const l1=this.m.len[n1],l2=this.m.len[n2],A=this.b[n1].position;d.subVectors(to,A);const L=clamp(d.length(),.1,(l1+l2)*.9985);d.normalize();po.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();const x=clamp((l1*l1-l2*l2+L*L)/(2*L),-l1,l1),h=Math.sqrt(Math.max(0,l1*l1-x*x)),K=this.b[n2].position.copy(A).addScaledVector(d,x).addScaledVector(po,h),Z=this.b[n3].position.copy(A).addScaledVector(d,L);
+   h3.copy(po);kn.subVectors(K,A);basis(this.b[n1].quaternion,kn,h3).multiply(this.m.rest[n1]);kn.subVectors(Z,K);basis(this.b[n2].quaternion,kn,h3).multiply(this.m.rest[n2])}
+  set(p){this.now=p;const b=this.b,m=this.m;qp.setFromEuler(E.set(p[5]*.35,p[3],p[4],'YXZ'));qc.setFromEuler(E.set(p[5],p[7],p[6],'YXZ'));b.Hips.quaternion.copy(qp);b.Hips.position.set(0,.03,0).applyQuaternion(qp);b.Hips.position.x+=p[0];b.Hips.position.y+=p[1];b.Hips.position.z+=p[2];
+   let pr='Hips';for(const [n,k] of [['Spine',.35],['Spine1',.7],['Spine2',1]]){this.next(pr,n);b[n].quaternion.slerpQuaternions(qp,qc,k);pr=n}
+   this.next('Spine2','Neck');qh.setFromEuler(E.set(p[5]*.3+p[8],p[9],p[6]*.3,'YXZ'));b.Neck.quaternion.slerpQuaternions(qc,qh,.5);this.next('Neck','Head');b.Head.quaternion.copy(qh);
+   for(const i of [0,1]){const s=i?-1:1,D=i?'Right':'Left',o=10+i*3,A=p[o],B=Math.max(.12,p[o+1]),O=p[o+2],W=this.reach[i]?this.rw:0;
+    this.next('Spine2',D+'Shoulder');b[D+'Shoulder'].quaternion.copy(qc).multiply(qi.setFromEuler(E.set(0,-s*Math.max(0,S(A))*.25,s*Math.max(0,-C(A))*.4,'YXZ')));this.next(D+'Shoulder',D+'Arm');const sh=b[D+'Arm'].position;
+    h1.set(s*S(O),-C(A)*C(O),S(A)*C(O)).applyQuaternion(qc);h2.set(s*S(O)*.45,-C(A+B),S(A+B)).normalize().applyQuaternion(qc).multiplyScalar(m.len[D+'ForeArm']).addScaledVector(h1,m.len[D+'Arm']).add(sh);if(W)h2.lerp(this.reach[i],W);if(W>.5)h1.set(s*.5,-1,-.4);this.limb(D+'Arm',D+'ForeArm',D+'Hand',h2,h1);b[D+'Hand'].quaternion.copy(b[D+'ForeArm'].quaternion);
+    this.next('Hips',D+'UpLeg');const f=16+i*5;this.limb(D+'UpLeg',D+'Leg',D+'Foot',h1.set(p[f],p[f+1],p[f+2]),h2.copy(FW).applyAxisAngle(UP,p[f+3]));b[D+'Foot'].quaternion.setFromEuler(E.set(p[f+4],p[f+3],0,'YXZ'))}}
+  // walking, running or standing at speed v (world units a second); a second pose can be laid over it
+  move(dt,v,over,k=0){this.t+=dt;v/=SZ;this.v+=clamp(v-this.v,-14*dt,11*dt);const u=this.v,r=smooth((u-1.9)/1.1),w=WK(u),n=RN(u);this.ph=(this.ph+dt*6.2832*lerp(u*w.duty/(w.zf-w.zb),u*n.duty/(n.zf-n.zb),r))%6.2832;
+   let p=u<.05?POSE.idle(this.t):mix(POSE.idle(this.t),r<=0?cycle(this.ph,w):r>=1?cycle(this.ph,n):mix(cycle(this.ph,w),cycle(this.ph,n),r),smooth(u/.7));p=p.slice();p[5]+=clamp((v-u)*.05,-.18,.2);p[6]-=(this.turn||0)*.05*Math.min(1,u/3);if(k>0)p=mix(p,over,k);this.to(p,dt,16)}
+  // glide to a pose, so that nothing ever jumps; feet that carry weight are not delayed
+  to(p,dt,q=12){const k=1-Math.exp(-q*dt),o=this.now;this.set(this.v>.3?p.map((v,i)=>i<3||i>15?lerp(o[i],v,Math.min(1,k*3)):lerp(o[i],v,k)):mix(o,p,k))}
+  hold(i,p){if(!p){this.reach[i]=null;return}this.g.updateWorldMatrix(true,false);this.reach[i]=this.g.worldToLocal((this.reach[i]||new V()).copy(p))}}
+ const R={ready:false,Person,POSE,mix,smooth,SZ,cycle,WK};
+ window.manReady=()=>{const D=window.MAN;if(!D||R.started)return;R.started=true;const L=new T.TextureLoader(),tex={};Promise.all(Object.keys(D.tex).map(k=>L.loadAsync(D.tex[k]).then(t=>{t.flipY=false;t.anisotropy=4;if(k!=='folds')t.colorSpace=T.SRGBColorSpace;tex[k]=t}))).then(()=>new Promise(ok=>{const w=()=>window.shahada?ok():setTimeout(w,60);w()})).then(()=>{load(D,tex);window.MAN=null;R.me=new Person('me').wear('#1fb0aa');R.own=new Person('own').wear('#f0ead8','#8d8578');R.ready=true;NPC.tex=tex;NPC.bank=bank;
+   const g=new T.Group();g.add(R.me.g,R.own.g);scene.add(g);renderer.compile(scene,cam);for(const k in tex)renderer.initTexture(tex[k]);scene.remove(g);g.clear();R.own.g.visible=false;scene.add(R.own.g);const go=()=>{if(G.ride||G.grab||G.bust||P.type!=='foot'&&G.job&&G.job.step){setTimeout(go,400);return}NPC.start(true);if(P.g&&(P.type==='bike'||P.type==='foot'))setVehicle(P.type,P.col)};go()}).catch(e=>{console.error(e);NPC.start(false)})};
+ if(window.MAN)manReady();setTimeout(()=>{if(!R.started)NPC.start(false)},15000);return R})();
+/* ============ 10a2. EVERYBODY ELSE ============
+   Walkers, passengers, drivers, shopkeepers and the police use five more models: saree, kurti, kurta, shirt and T-shirt. They are posed once and
+   kept as plain meshes, so a full street costs little. FOLK still says who wears what; a finished shape carries its own material (userData.mat). */
+const NPC=(()=>{const V=T.Vector3,pup={},mats={},skinned={},PO=MAN.POSE,S=MAN.SZ,v=new V(),n=new V(),M4=new T.Matrix4(),one=new V(1,1,1),q0=new T.Color();
+ const dome=(b,r,a,l,t0,t,c,sc=[.88,1.06,1.08],o=[0,.112,.01])=>{const g=new T.SphereGeometry(r,18,8,a,l,t0,t),P=g.attributes.position,N=g.attributes.normal,k=b.p.length/3;q0.set(c);for(let i=0;i<P.count;i++){b.p.push(P.getX(i)*sc[0]+o[0],P.getY(i)*sc[1]+o[1],P.getZ(i)*sc[2]+o[2]);b.n.push(N.getX(i),N.getY(i),N.getZ(i));b.c.push(q0.r,q0.g,q0.b)}for(const i of g.index.array)b.i.push(i+k)};
+ // caps, turbans and helmets in the space of the head bone
+ function hat(o){const h=o.hat,b=new Body();if(o.cap){const c=o.cap[0];dome(b,.134,0,6.2832,0,1.14,c);dome(b,.134,Math.PI/2+1,6.2832-2,1.12,1,c);dome(b,.1355,0,6.2832,1.08,.1,'#1a1c21')}
+  else if(h==='topi')b.loft([oval(0,.115,.0,.086,.112,16),oval(0,.165,-.004,.083,.108,16),oval(0,.2,-.006,.077,.1,16),oval(0,.206,-.006,.01,.012,16)],'#fbf8f0');
+  else if(h==='police')b.loft([oval(0,.112,.004,.087,.114,16),oval(0,.16,.004,.09,.116,16),oval(0,.205,.014,.122,.146,16),oval(0,.222,.012,.112,.136,16),oval(0,.23,.01,.01,.012,16)],'#c9a765').loft([oval(0,.114,.004,.09,.117,16),oval(0,.142,.004,.092,.119,16)],'#1b1c22').add('ball',0,.118,.118,.15,.018,.1,'#1b1c22').add('ball',0,.172,.128,.034,.04,.014,'#e6c04a');
+  else if(h==='cap'){dome(b,.128,0,6.2832,0,1.3,'#25479c',[.86,.95,1.03],[0,.105,.006]);b.add('ball',0,.108,.142,.165,.02,.14,'#1f3d88')}
+  else if(Array.isArray(h))for(let i=0;i<4;i++)b.add('ball',i%2?.014:-.014,.118+i*.022,-.004,.25-i*.036,.075,.27-i*.036,h[i%2]);
+  else return null;return b}
+ function pack(o){if(!o.pack)return null;const b=new Body();return b.bx(0,.02,-.2,.29,.4,.17,o.pack).bx(0,-.06,-.3,.2,.17,.06,'#c81e63')}
+ // who is it: model, texture, colours
+ function who(o){const sk=o.skin||SKIN;if(o.saree)return{t:'saree',x:'saree',A:o.saree[1],B:o.saree[0],C:o.saree[0],E:o.saree[1],p:1,sk};if(o.f)return{t:'kurti',x:'kurti',A:o.kurta||'#159a9c',B:o.leg||'#f2d24a',C:o.scarf||'#f2d24a',E:o.scarf||'#f2d24a',p:.5,sk};
+  if(o.kurta)return{t:'kurta',x:'kurta',A:o.kurta,B:o.leg||o.dhoti||'#efe9da',sk};if(o.me)return{t:'tee',x:'me',A:'#1fb0aa',B:'#5d7fae',sk:'#a9714a'};
+  const c=o.top||o.shirt||'#e8e2d4',tee=o.top?!o.beard:!o.hat&&c.charCodeAt(3)%3===0;return tee?{t:'tee',x:'me',A:c,B:o.leg||o.pants||'#39404f',sk}:{t:'shirt',x:'own',A:c,B:o.leg||o.pants||'#39404f',sk}}
+ function mat(w){const k=[w.x,w.A,w.B,w.C,w.E,w.sk].join();if(mats[k])return mats[k];const m=mats[k]=new T.MeshStandardMaterial({map:R.tex[w.x],vertexColors:true,alphaTest:.42,roughness:.82,side:T.DoubleSide,shadowSide:T.BackSide,envMapIntensity:.6}),c=x=>({value:new T.Color(x||'#ffffff')}),s=new T.Color(w.sk),r=new T.Color('#a06a45');s.setRGB(...[s.r/r.r,s.g/r.g,s.b/r.b].map(q=>clamp(q,.72,1.15)*(w.x==='own'?1.22:1)));
+  m.onBeforeCompile=q=>{Object.assign(q.uniforms,{uA:c(w.A),uB:c(w.B),uC:c(w.C),uE:c(w.E),uS:{value:s},uP:{value:w.p||0}});q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uA,uB,uC,uE,uS;uniform float uP;')
+   .replace('#include <map_fragment>','float rg=floor(vMapUv.x+.0005);vec2 cu=vec2(vMapUv.x-rg,vMapUv.y);vec4 tx=texture2D(map,vMapUv);if(rg<.5)diffuseColor*=vec4(tx.rgb*(vMapUv.x<.5?uS:vec3(1.)),tx.a);else if(rg<3.5){vec3 cc=rg<1.5?uA:rg<2.5?uB:uC;if(uP>0.){float bd=step(cu.y,rg>2.5?.02:.055*uP+.012);if(uP>.9&&rg>1.5){vec2 g=vec2(cu.x*(rg>2.5?34.:20.),cu.y*17.);g.x+=.5*mod(floor(g.y),2.);cc=mix(cc,uE,(1.-smoothstep(.16,.24,length(fract(g)-.5)))*.75*step(.09,cu.y+step(2.5,rg)));if(rg<2.5)cc*=.93+.09*sin(cu.x*70.);}cc=mix(cc,uE,bd);if(bd>.5&&rg<2.5&&uP>.9)cc*=.82+.25*step(.5,fract(cu.x*60.));}diffuseColor.rgb*=min(cc,vec3(.74));}')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=rg<.5?(vMapUv.x<.5?.58:.7):rg>3.5?.6:.9;')};return m}
+ /* one person in one pose */
+ function make(o,pose,reach,sc=1){const w=who(o),m=R.bank[w.t],p=pup[w.t]=pup[w.t]||new MAN.Person(w.t),k=w.t+'|'+(o.hat||'')+(o.cap||'')+(o.pack||''),L=m.raw,H=hat(o),B=pack(o),N0=L.n;p.reach=reach||[null,null];p.rw=reach?1:0;p.set(pose);
+  const X=p.bones.map((b,i)=>{const j=m.J[m.bones[i]];return M4.clone().compose(b.position,b.quaternion,b.scale).multiply(new T.Matrix4().makeTranslation(-j.x,-j.y,-j.z))}),hy=m.J.Head.y,hz=m.J.Head.z,ex=[[H,'Head'],[B,'Spine2']].filter(q=>q[0]),tot=N0+ex.reduce((s,q)=>s+q[0].p.length/3,0),P=new Float32Array(tot*3),Nn=new Int8Array(tot*3),z=S*sc;
+  for(let i=0;i<N0;i++){let x=0,y=0,q=0,a=0,b=0,c=0;let px=L.P[i*3],py=L.P[i*3+1],pz=L.P[i*3+2];if(H&&L.U[i*2]<1&&py>hy+.1){px*=.86;pz=hz+(pz-hz)*.86;py=hy+.1+(py-hy-.1)*.7}const nx=L.N[i*3],ny=L.N[i*3+1],nz=L.N[i*3+2];for(let h=0;h<4;h++){const W=L.W[i*4+h];if(W<.004)continue;const e=X[L.J[i*4+h]].elements;x+=W*(e[0]*px+e[4]*py+e[8]*pz+e[12]);y+=W*(e[1]*px+e[5]*py+e[9]*pz+e[13]);q+=W*(e[2]*px+e[6]*py+e[10]*pz+e[14]);a+=W*(e[0]*nx+e[4]*ny+e[8]*nz);b+=W*(e[1]*nx+e[5]*ny+e[9]*nz);c+=W*(e[2]*nx+e[6]*ny+e[10]*nz)}const l=127/(Math.hypot(a,b,c)||1);P[i*3]=x*z;P[i*3+1]=y*z;P[i*3+2]=q*z;Nn[i*3]=a*l;Nn[i*3+1]=b*l;Nn[i*3+2]=c*l}
+  let s=skinned[k];if(!s){const U=new Float32Array(tot*2),C=new Uint8Array(tot*3),I=[...L.I];U.set(L.U);C.set(L.C);let at=N0;for(const [b] of ex){const c=b.p.length/3;for(let i=0;i<c;i++){U[(at+i)*2]=4.5;for(let h=0;h<3;h++)C[(at+i)*3+h]=clamp(b.c[i*3+h],0,1)*255}for(const i of b.i)I.push(i+at);at+=c}s=skinned[k]={uv:new T.BufferAttribute(U,2),color:new T.BufferAttribute(C,3,true),i:new T.BufferAttribute(new Uint16Array(I),1)}}
+  let at=N0;for(const [b,bn] of ex){const e=p.b[bn];for(let i=0;i<b.p.length/3;i++){v.fromArray(b.p,i*3).applyQuaternion(e.quaternion).add(e.position).multiplyScalar(z).toArray(P,(at+i)*3);n.fromArray(b.n,i*3).applyQuaternion(e.quaternion).normalize().multiplyScalar(127).toArray(Nn,(at+i)*3)}at+=b.p.length/3}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3,true));g.setAttribute('uv',s.uv);g.setAttribute('color',s.color);g.setIndex(s.i);g.userData.mat=mat(w);return g}
+ const size=o=>o.s||(o.s=.965+((o.skin||'#aaa').charCodeAt(2)*7+(o.f?3:0))%8*.009);
+ // same call as human(): walking phase, amount, seat
+ function pose(o,ph,amp=1,sit=0){const w=who(o);let p;if(sit){p=PO.sit().slice();if(sit===2){p[16]=.24;p[21]=-.24;p[18]=.12;p[23]=.12;p[2]=-.05}}else if(amp<1){p=PO.idle((o.skin||'').charCodeAt(3)*.7+ph).slice();p[0]*=.6}else p=MAN.cycle(ph,MAN.WK(w.t==='saree'?1.0:1.35)).slice();
+  if(o.wave){p[13]=o.wave;p[14]=.3;p[15]=.24}if(w.t==='kurta')p[5]+=.05;return make(o,p,null,size(o))}
+ // a person on a vehicle's seat or a bench, same measures as man()
+ function seated({x,y,z,o}){const p=PO.sit().slice(),y0=y+.1-.82*S;p[1]=.82;p[2]=0;p[5]=.04+(o.lean||0)*1.1;p[0]=0;const h=o.hands,f=o.feet,fx=f?f[0]:.16,fy=f?f[1]:y-.5,fz=f?f[2]:z+.52;p[16]=fx/S;p[21]=-fx/S;p[17]=p[22]=Math.max(.07,(fy-y0)/S+.02);p[18]=p[23]=(fz-z)/S-.04;p[20]=p[25]=.1;
+  const r=[1,-1].map(q=>h?new V(q*h[0]/S,(h[1]-y0)/S,(h[2]-z)/S-.04):new V(q*.13,(y+.27-y0)/S,.3)),g=make(o,p,r);g.translate(x,y0,z);return g}
+ const store={};
+ const R={on:false,fail:false,tex:null,bank:null,make,pose,seated,who,
+  // meshes for a list of seats; without the models the old simple figures
+  seats(list,me){return list.map(q=>{const k=JSON.stringify(q)+(me?1:0);if(!store[k])if(R.on)store[k]=seated(me&&q.o.drv?{...q,o:{...q.o,me:1,shirt:null,hat:null}}:q);else{const b=new Body(),s=PPL;PPL=null;man(b,q.x,q.y,q.z,{...q.o,drv:0});PPL=s;store[k]=b.geo()}const m=mesh(store[k],paint);m.userData.keep=true;return m})},
+  fill(at,list,me){if(!list||!list.length)return;if(!R.on&&!R.fail){R.wait.push([at,list,me]);return}for(const m of R.seats(list,me))at.add(m)},wait:[],
+  // the models have arrived (or never will): dress everybody who is already there
+  start(ok){if(R.on||R.fail)return;R[ok?'on':'fail']=true;for(const q of R.wait)R.fill(...q);R.wait=[];for(const [set,q] of SHOPMEN){const g=ok?q.stand?pose(q.o,.9,.12):seated(q):q.stand?human(q.o,.9,.12).geo():R.seats([q])[0].geometry;if(q.stand)g.applyMatrix4(new T.Matrix4().makeRotationY(q.ry).setPosition(q.x,0,q.z));set.hi.push(set.make([g,g.userData.mat||paint,false],set.cHi))}
+   if(!ok)return;for(const k in cache)if(k.startsWith('folk'))delete cache[k];for(const o of [waveGeo,sitGeo,standGeo,copGeo])for(const k in o)delete o[k];for(const e of ents)if(e.kind==='ped'&&e.g.poses){const g=pedGeos(ents.filter(q=>q.kind==='ped').indexOf(e)%FOLK.length);e.g.poses=g;e.g.geometry=g[0];e.g.material=g[0].userData.mat}
+   for(const w of guards){w.m.geometry=copPose('stand');w.m.material=w.m.geometry.userData.mat}if(G.job&&!G.job.bus&&G.job.step===0)seatWaiter(G.job.k)}};
+ return R})();
+const hGeo=(o,ph,amp,sit)=>NPC.on?NPC.pose(o,ph,amp,sit):human(o,ph,amp,sit).geo();
 /* ---- shop interiors: 5.2 wide, 2.2 deep, front at z = 0 ---- */
 Body.prototype.merge=function(o,x,y,z,ry=0,s=1){const M=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),ry),new T.Vector3(s,s,s)),n=this.p.length/3,v=new T.Vector3();for(let i=0;i<o.p.length;i+=3){v.set(o.p[i],o.p[i+1],o.p[i+2]).applyMatrix4(M);this.p.push(v.x,v.y,v.z);v.set(o.n[i],o.n[i+1],o.n[i+2]).transformDirection(M);this.n.push(v.x,v.y,v.z)}for(const q of o.c)this.c.push(q);for(const q of o.a)this.a.push(q);for(const q of o.i)this.i.push(q+n);return this};
 const GOODS=['#d8322b','#f2b51f','#2a78c2','#2f9a4c','#f4efe2','#e8741f','#8d3aa0','#19a5a0','#c81e63'];
@@ -1105,8 +1212,8 @@ Body.prototype.lathe2=function(x,y,z,prof,color,seg=9){return this.loft(prof.map
 function shelf(b,rows,put,H=2.7,c='#9a6b42'){b.fin(PLASTIC).add('box',0,H/2+.05,-2.2,5.1,H+.1,.04,c);for(let j=0;j<rows;j++){const y=.35+j*(H-.35)/rows;b.fin(PLASTIC).add('box',0,y,-1.98,5.05,.045,.42,c);for(let i=0;i<19;i++)put(-2.35+i*.262,y,i,j)}for(const s of [-1,-.33,.33,1])b.fin(PLASTIC).add('box',s*2.52,H/2+.05,-1.98,.05,H,.42,c)}
 function counter(b,z,w,c,f=PLASTIC,side=0){b.fin(f).bx(side*(2.5-w/2),.5,z,w,1,.55,c).bx(side*(2.5-w/2),1.0,z,w+.08,.07,.66,'#d9cdb8').fin(PLASTIC)}
 function glassCase(b,z,w,c,put,rows=2){b.fin(PLASTIC).bx(0,.12,z,w,.24,.62,c).fin(CHROME).bx(0,1.1,z,w+.04,.05,.64,'#e6ecee');for(let j=0;j<rows;j++){b.fin(CHROME).add('box',0,.3+j*.78/rows,z,w-.04,.02,.56,'#dfe6e8');b.fin(PLASTIC);for(let i=0;i<Math.floor(w/.3);i++)put(-w/2+.2+i*.3,.31+j*.78/rows,i,j)}for(const s of [-1,1])b.fin(CHROME).add('box',s*w/2,.65,z+.3,.03,.9,.03,STEEL);b.clear([-w/2,.24,z+.31],[w/2,.24,z+.31],[w/2,1.08,z+.31],[-w/2,1.08,z+.31]).fin(PLASTIC)}
-function keeper(b,x,z,i,top,ry=0){const o={...FOLK[i]};delete o.pack;delete o.bag;if(top){if(o.kurta)o.kurta=top;else o.top=top}b.merge(human(o,.9,.12),x,0,z,ry)}
-{const g=KITS.map(f=>{const b=new Body();f(b);const s=[[b.geo(),paint,false]];if(b.gl)s.push([b.gl.geo(),clearMat,false]);return s});g.forEach((q,k)=>new NearSet(slots.filter(o=>o.kit===k).map(o=>({x:o.x,z:o.z,y:o.y,r:o.r,w:o.w/5.2,h:1,d:1})),q,[],coarse?48:75,0,coarse?3:7,0).ahead=true)}
+function keeper(b,x,z,i,top,ry=0){const o={...FOLK[i]};delete o.pack;delete o.bag;if(top){if(o.kurta)o.kurta=top;else o.top=top}PPL.push({x,z,ry,o,stand:1})}
+{const men=[],g=KITS.map((f,i)=>{const b=new Body();PPL=men[i]=[];f(b);PPL=null;const s=[[b.geo(),paint,false]];if(b.gl)s.push([b.gl.geo(),clearMat,false]);return s});g.map((q,k)=>new NearSet(slots.filter(o=>o.kit===k).map(o=>({x:o.x,z:o.z,y:o.y,r:o.r,w:o.w/5.2,h:1,d:1})),q,[],coarse?48:75,0,coarse?3:7,0)).forEach((s,k)=>{s.ahead=true;for(const m of men[k])if(!(m.o&&m.o.drv))SHOPMEN.push([s,m])})}
 
 await tick(.75);
 /* ============ 7. SOUND (made in code, no files) ============ */
@@ -1405,7 +1512,7 @@ const ring=new T.Group();{const g=new T.CylinderGeometry(6,6,5,28,1,true),m=new 
  const b=new Body();b.fin(PLASTIC).loft([[0,.03],[.5,.24],[1.3,.68],[2.1,1.02],[2.7,1.12],[3.3,1.0],[3.75,.62],[3.92,.05]].map(([y,q])=>oval(0,y,0,q,q,18)),'#e0245e').add('orb',0,2.72,.72,1.05,1.05,.95,'#ffffff').add('orb',0,2.72,-.72,1.05,1.05,.95,'#ffffff');const a=new T.Group(),p=new T.Mesh(b.geo(),new T.MeshLambertMaterial({vertexColors:true,emissive:'#5a1024',fog:false}));a.add(p);ring.add(a);ring.cone=a;scene.add(ring)}
 // the passenger who waits at the roadside and waves
 const waiter=new T.Group();waiter.visible=false;scene.add(waiter);const waveGeo={};
-function seatWaiter(k){waiter.clear();waveGeo[k]=waveGeo[k]||[2.35,2.95].map(a=>human({...FOLK[k],wave:a},.9,.12).geo());waiter.m=mesh(waveGeo[k][0],paint);waiter.g=waveGeo[k];waiter.add(waiter.m)}
+function seatWaiter(k){waiter.clear();waveGeo[k]=waveGeo[k]||[2.35,2.95].map(a=>hGeo({...FOLK[k],wave:a},.9,.12));waiter.m=mesh(waveGeo[k][0],paint);waiter.g=waveGeo[k];waiter.add(waiter.m)}
 // arrows painted on the road along the route
 const CHEV=30,chev=(()=>{const p=[],q=(a,b,c,d)=>p.push(...a,...b,...c,...a,...c,...d);for(const s of [-1,1])q([0,0,1],[s*1.25,0,-1.2],[s*1.25,0,-2.2],[0,0,0]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));const m=new T.InstancedMesh(g,new T.MeshBasicMaterial({color:'#fff6cf',transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false,toneMapped:false}),CHEV);m.renderOrder=-6;m.frustumCulled=false;m.visible=false;scene.add(m);return m})();
 // shortest way to a point on a road: tries both ends of the road we are on and of the road it is on
@@ -1433,7 +1540,7 @@ function newPickup(){if(P.type==='bus'){newRoute();return}const from=nodeNear(P.
    SEATS: where the passenger sits (hip height), how, and where the door is; side 0 = whichever side is nearer. */
 const SEATS={auto:{p:[.3,.97,-.98],door:[1.35,-.05],side:0,sit:1},car:{p:[.42,.68,-.2],door:[1.55,.05],side:1,sit:1},bike:{p:[0,1.1,-.8],door:[.95,-.8],side:0,sit:2},tractor:{p:[.98,1.84,-.72],door:[1.75,-.2],side:0,sit:1},bus:{p:[.78,1.46,2],door:[2.2,4.72],side:1,sit:1},jeep:{p:[.42,.85,-.2],door:[1.6,.05],side:1,sit:1},truck:{p:[.62,1.55,2.7],door:[1.95,2.9],side:1,sit:1}};
 const sitGeo={},HIP=.52;
-function setFare(k){const b=P.g.body;if(P.g.fare){b.remove(P.g.fare);P.g.fare=null}if(k==null)return;const S=SEATS[P.type],q=k+'-'+S.sit;sitGeo[q]=sitGeo[q]||human(FOLK[k],.9,.12,S.sit).geo();const m=mesh(sitGeo[q],paint);m.position.set(S.p[0]*(S.side?1:G.seatSide||1),S.p[1]-HIP,S.p[2]);b.add(m);P.g.fare=m}
+function setFare(k){const b=P.g.body;if(P.g.fare){b.remove(P.g.fare);P.g.fare=null}if(k==null)return;const S=SEATS[P.type],q=k+'-'+S.sit;sitGeo[q]=sitGeo[q]||hGeo(FOLK[k],.9,.12,S.sit);const m=mesh(sitGeo[q],paint);m.position.set(S.p[0]*(S.side?1:G.seatSide||1),S.p[1]-HIP,S.p[2]);b.add(m);P.g.fare=m}
 const walker=()=>{const g=new T.Group();g.visible=false;scene.add(g);return g},rider=walker(),leaver=walker();
 const dress=(w,k)=>{w.clear();w.k=k;w.poses=pedGeos(k);w.m=mesh(w.poses[0],paint);w.add(w.m);w.ph=0;w.visible=true;w.rotation.set(0,0,0)};
 // a point beside the vehicle, in the town: x to the left, z to the front
@@ -1449,7 +1556,7 @@ function updRide(dt){if(G.ride.bus){updBus(dt);return}
   const q=G.ride,S=SEATS[P.type],j=G.job,seat=beside(S.p[0]*(S.side?1:q.s),S.p[2]),door=beside(q.s*S.door[0],S.door[1]),ease=v=>v*v*(3-2*v);q.t+=dt;L.y+=angDiff(q.s*1.15,L.y)*(1-Math.exp(-3*dt));L.idle=0;ring.visible=false;
   const swing=a=>{if(P.g.door){P.g.door.visible=a>.01;P.g.door.hinge.rotation.y=-a*1.15}};
   // the climb: v = 0 at the door, 1 on the seat
-  const hop=v=>{const e=ease(v);rider.position.set(lerp(door.x,seat.x,e),lerp(0,S.p[1]-HIP,e)+Math.sin(v*Math.PI)*.28,lerp(door.z,seat.z,e));rider.rotation.y=P.h+(v<.5?-q.s*(q.out?-1:1)*(1-v*2)*1.4:0);const k=j.k+'-'+S.sit;sitGeo[k]=sitGeo[k]||human(FOLK[j.k],.9,.12,S.sit).geo();rider.m.geometry=v>.5?sitGeo[k]:rider.poses[1]};
+  const hop=v=>{const e=ease(v);rider.position.set(lerp(door.x,seat.x,e),lerp(0,S.p[1]-HIP,e)+Math.sin(v*Math.PI)*.28,lerp(door.z,seat.z,e));rider.rotation.y=P.h+(v<.5?-q.s*(q.out?-1:1)*(1-v*2)*1.4:0);const k=j.k+'-'+S.sit;sitGeo[k]=sitGeo[k]||hGeo(FOLK[j.k],.9,.12,S.sit);rider.m.geometry=v>.5?sitGeo[k]:rider.poses[1]};
   if(!q.out){
     if(q.step===0){swing(clamp(q.t*2.2,0,1));if(stride(rider,q.way[0],dt,5)||q.t>7){q.way.shift();if(!q.way.length||q.t>7){q.step=1;q.t=0}}}
     else if(q.step===1){hop(Math.min(1,q.t/HOP));if(q.t>=HOP){rider.visible=false;setFare(j.k);q.step=2;q.t=0;P.bump=.8;crash(.22,420);speak('fare',0,{f:!!FOLK[j.k].f,delay:.15})}}
@@ -1477,7 +1584,7 @@ function updJob(dt){const j=G.job;if(!j)return;updLeaver(dt);if(P.type==='foot'&
    Five stops one after another. At each stop the bus stands still, those who have arrived get out, the people waiting get in one by one
    and pay, the conductor rings the bell twice and the bus goes on. Nobody is lost for being late; early stops earn points. */
 const BUS_STOPS=5,BUS_SEATS=18,crowd=[...Array(4)].map(walker),alight=[...Array(5)].map(walker),seatOf=i=>{const r=7-(i>>2),q=i&3;return[(q<2?1:-1)*(q&1?1.0:.56),1.46,-4.7+r*1.05+.02]};
-const standGeo={},waveOf=k=>waveGeo[k]=waveGeo[k]||[2.35,2.95].map(a=>human({...FOLK[k],wave:a},.9,.12).geo()),standOf=k=>standGeo[k]=standGeo[k]||human(FOLK[k],.9,.12).geo(),sitOf=k=>sitGeo[k+'-1']=sitGeo[k+'-1']||human(FOLK[k],.9,.12,1).geo();
+const standGeo={},waveOf=k=>waveGeo[k]=waveGeo[k]||[2.35,2.95].map(a=>hGeo({...FOLK[k],wave:a},.9,.12)),standOf=k=>standGeo[k]=standGeo[k]||hGeo(FOLK[k],.9,.12),sitOf=k=>sitGeo[k+'-1']=sitGeo[k+'-1']||hGeo(FOLK[k],.9,.12,1);
 const bell=()=>[0,.22].forEach(t=>setTimeout(()=>{beep(2093,.5,'sine',.13,2080);beep(4190,.25,'sine',.045)},t*1000));
 function paxClear(){for(const w of [...crowd,...alight])w.visible=false;if(P.g&&P.g.pax){for(const m of P.g.pax)if(m)P.g.body.remove(m);P.g.pax=[]}}
 function sitDown(k){const x=P.g.pax=P.g.pax||[];let i=0;while(x[i])i++;const m=mesh(sitOf(k),paint),p=seatOf(i);m.position.set(p[0],p[1]-HIP,p[2]);m.k=k;m.visible=G.camMode!==2;P.g.body.add(m);x[i]=m}
@@ -1517,7 +1624,7 @@ const updAlight=dt=>{for(const w of alight)if(w.visible){w.t+=dt;if(w.way.length
 const FINE={veh:50,cart:100,ped:150,cop:100,beast:200,theft:200},HEAT={veh:.34,cart:.5,ped:1,cop:.35,beast:1};
 Object.assign(G,{heat:0,calm:0,due:{},slips:0,bust:null,chase:0,near:0,grace:0,fast:9});
 const COPM={skin:'#9a643f',top:'#f7f6f1',leg:'#b89a63',beard:1,hat:'police'},copGeo={walk:null,stand:null,stop:null};
-const copPose=k=>copGeo[k]=copGeo[k]||(k==='stand'?human(COPM,.9,.12).geo():human({...COPM,wave:2.7},.9,.12).geo()),copWalk=()=>copGeo.walk=copGeo.walk||[...Array(POSES)].map((_,q)=>human(COPM,q/POSES*6.2832).geo());
+const copPose=k=>copGeo[k]=copGeo[k]||(k==='stand'?hGeo(COPM,.9,.12):hGeo({...COPM,wave:2.7},.9,.12)),copWalk=()=>copGeo.walk=copGeo.walk||[...Array(POSES)].map((_,q)=>hGeo(COPM,q/POSES*6.2832));
 const whistle=()=>{for(let i=0;i<9;i++)setTimeout(()=>beep(i&1?2750:3050,.05,'sine',.13),i*38+(i>3?140:0))};
 // constables on a small drum at the corners of the bigger crossings
 const guards=[];{const hub=nodes.map((n,i)=>[n,Math.hypot(n.x,n.z)]).filter(([n])=>n.out.length>2&&n.out.some(e=>e.c>1)&&density(n.x,n.z)>.25).sort((a,b)=>a[1]-b[1]);
@@ -1575,7 +1682,7 @@ const SAFE=30;
 
 /* ============ 10. PLAYER ============ */
 const K={},key={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hand',KeyQ:'lookl',KeyE:'lookr'};
-addEventListener('keydown',ev=>{if(G.bust&&G.bust.card&&(ev.code==='Enter'||ev.code==='Space')){ev.preventDefault();payFine();return}if(G.mode!=='play'){if(ev.code==='Escape'&&!$('about').hidden){$('about').hidden=true;return}if(ev.code==='Escape'&&!$('set').hidden){$('set').hidden=true;return}if(ev.code==='Escape'&&G.mode==='pause')pause(false);if((ev.code==='Escape'||ev.code==='KeyM')&&G.mode==='map')closeMap();return}if(key[ev.code]){K[key[ev.code]]=1;ev.preventDefault()}if(ev.repeat)return;if(ev.code==='KeyH')hornOn();if(ev.code==='KeyG')footAct(0);if(ev.code==='KeyB')footAct(1);if(ev.code==='KeyC')nextCam();if(ev.code==='KeyT')skip(1);if(ev.code==='KeyR')toRoad();if(ev.code==='KeyF')repair();if(ev.code==='KeyM'){openMap();return}if(ev.code==='Escape'||ev.code==='KeyP')pause(true)});
+addEventListener('keydown',ev=>{if(G.bust&&G.bust.card&&(ev.code==='Enter'||ev.code==='Space')){ev.preventDefault();payFine();return}if(G.mode!=='play'){if(ev.code==='Escape'&&!$('about').hidden){$('about').hidden=true;return}if(ev.code==='Escape'&&!$('set').hidden){$('set').hidden=true;return}if(ev.code==='Escape'&&G.mode==='pause')pause(false);if((ev.code==='Escape'||ev.code==='KeyM')&&G.mode==='map')closeMap();return}if(key[ev.code]){K[key[ev.code]]=1;ev.preventDefault()}if(ev.repeat)return;if(ev.code==='KeyH')hornOn();if(ev.code==='KeyG')oneKey();if(ev.code==='KeyB')footAct(0);if(ev.code==='KeyC')nextCam();if(ev.code==='KeyT')skip(1);if(ev.code==='KeyR')toRoad();if(ev.code==='KeyF')repair();if(ev.code==='KeyM'){openMap();return}if(ev.code==='Escape'||ev.code==='KeyP')pause(true)});
 addEventListener('keyup',ev=>{if(ev.code==='KeyH')hornOff();if(key[ev.code])K[key[ev.code]]=0});
 for(const id of ['left','right','gas','brake']){const b=$(id),off=()=>{K[id]=0;b.classList.remove('on')};b.addEventListener('pointerdown',ev=>{ev.preventDefault();K[id]=1;b.classList.add('on');try{b.setPointerCapture(ev.pointerId)}catch(_){}});for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,off)}
 /* the joystick: it comes to wherever the thumb lands on the left side. Up and sideways drive on, down brakes and then reverses, left and right steer a little or a lot. */
@@ -1591,7 +1698,7 @@ function stickMove(x,y){let dx=x-J.x,dy=y-J.y;const L=Math.hypot(dx,dy)||1,m=Mat
 addEventListener('contextmenu',ev=>ev.preventDefault());
 const STEER={bike:12,auto:12,car:15,tractor:12,bus:12,jeep:14,truck:12,foot:12},CAL={bike:11.4,auto:12.2,car:12,tractor:12,bus:12,jeep:12,truck:12,foot:12},steerOf=t=>clamp(Math.round(+SET['st_'+t]||STEER[t]),5,20);
 const DRIVE={bike:{radius:4,hold:21,quick:1.13},auto:{radius:4.2,hold:16.2,quick:1.03},car:{radius:4.6,hold:24.5,quick:1.28},tractor:{radius:5.1,hold:14.4,quick:1.07},bus:{radius:6.3,hold:15,quick:1.14},jeep:{radius:4.8,hold:21,quick:1.15},truck:{radius:6,hold:14.5,quick:1.1}};
-function updPlayer(dt){if(P.type==='foot'){footStep(dt);return}const s=SPEC[P.type],D=DRIVE[P.type],sk=steerOf(P.type)/CAL[P.type],sy=sk**.55,surf=near(P.x,P.z),fly=P.air,off=!fly&&(!surf||surf.d>1.5);if(fly&&K.brake)tryFlip();
+function updPlayer(dt){if(P.type==='foot'){wantStep(dt);footStep(dt);return}if(P.wantOut>0){outStepKey(dt);if(P.type==='foot')return}const s=SPEC[P.type],D=DRIVE[P.type],sk=steerOf(P.type)/CAL[P.type],sy=sk**.55,surf=near(P.x,P.z),fly=P.air,off=!fly&&(!surf||surf.d>1.5);if(fly&&K.brake)tryFlip();
   if(P.stun>0){P.stun-=dt;if(P.stun<=0){P.stun=0;P.g.visible=true;toRoad()}}
   const on=P.stun<=0&&!P.dead&&!P.hold,rq=on&&!fly&&K.gas&&P.y>.05?rampOn(P.x,P.z):null,thr=on&&!fly?Math.min(1,+K.gas||0):0,brk=on&&!fly&&K.brake?1:0,st=clamp((K.left?1:0)-(K.right?1:0)-(K.jx||0),-1,1);
   {const back=Math.abs(st)<Math.abs(P.steer)||st*P.steer<0,q=(back?5:K.jx?4.2:lerp(3.8,2,clamp(Math.abs(P.f)/30,0,1)))*(D.quick||1)*sk**.5*dt;P.steer+=clamp(st-P.steer,-q,q)}
@@ -1619,66 +1726,6 @@ function updPlayer(dt){if(P.type==='foot'){footStep(dt);return}const s=SPEC[P.ty
 function drawPlayer(dt){const g=P.g;if(P.type==='foot')return;if(g.rider)riderStep(g,dt);{const q=P.air?null:rampOn(P.x,P.z),w=P.air?clamp(P.vy*.045,-.3,.34):q&&Math.abs(q.a)>R_TOP?Math.atan(R_H/(R_HL-R_TOP))*Math.sign(-q.a)*(Math.sin(P.h)*q.r.ux+Math.cos(P.h)*q.r.uz):0;P.tilt=lerp(P.tilt,w,1-Math.exp(-(P.air?4:14)*dt));
   const th=P.tilt+P.flip,k=Math.sin(th)*.85;g.rotation.order='YXZ';g.position.set(P.x+Math.sin(P.h)*k,P.y+.85-.85*Math.cos(th),P.z+Math.cos(P.h)*k);g.rotation.x=-th}g.rotation.y=P.h;P.lean=lerp(P.lean,P.steer*clamp(P.f/22,-1,1),1-Math.exp(-8*dt));g.body.rotation.z=P.type==='bike'?-P.lean*.5:P.lean*.07;const ac=clamp((P.f-(P.pf||0))/Math.max(dt,.001),-30,22);P.pf=P.f;P.pitch=lerp(P.pitch||0,-ac*(P.type==='bike'?.0045:.0034),1-Math.exp(-7*dt));g.body.rotation.x=P.pitch;g.brake.visible=!!K.brake;P.bump=Math.max(0,(P.bump||0)-dt*3);g.body.position.y=Math.sin(G.time*38)*.09*P.bump+(Math.abs(P.f)>1?Math.sin(G.time*31)*.012:Math.sin(G.time*44)*.006);for(const w of g.wheels){w.m.rotation.x+=P.f*dt/w.r;if(w.front)w.p.rotation.y=P.steer*.45}}
 
-/* ============ 10a. REAL PEOPLE ============
-   The player and the owner of a taken vehicle are true human models with bones (man.js; MakeHuman, CC0). Nothing is recorded: every frame a
-   pose is worked out from the speed, the feet stay planted on the road while they carry weight, and knees and elbows bend to reach.
-   Until man.js has arrived, or without it, the simple figures are used.
-   A pose is 26 numbers: hip x y z, pelvis turn, pelvis roll, lean, side lean, chest turn, nod, head turn, arm (swing, elbow, out) left and right,
-   foot (x y z turn pitch) left and right. +z is ahead, +x the left hand. */
-const MAN=(()=>{const MS=.94,SZ=1.17,V=T.Vector3,Q=T.Quaternion,UP=new V(0,1,0),FW=new V(0,.1,1),a=new V(),b=new V(),c=new V(),d=new V(),po=new V(),h1=new V(),h2=new V(),h3=new V(),kn=new V(),E=new T.Euler(),M4=new T.Matrix4(),qi=new Q(),qh=new Q(),qp=new Q(),qc=new Q(),bank={},S=Math.sin,C=Math.cos;
- const basis=(out,y,z)=>{b.copy(y).negate().normalize();c.copy(z).addScaledVector(b,-z.dot(b)).normalize();a.crossVectors(b,c);return out.setFromRotationMatrix(M4.makeBasis(a,b,c))};
- const smooth=k=>k<=0?0:k>=1?1:k*k*(3-2*k),mix=(p,q,k)=>k<=0?p:k>=1?q:p.map((v,i)=>v+(q[i]-v)*k);
- function load(D,tex){const t=atob(D.bin),u8=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u8[i]=t.charCodeAt(i);const buf=u8.buffer;
-  for(const k in D.m){const m=bank[k]=D.m[k],l=m.l,n=l.n;for(const j in m.J)m.J[j]=new V(...m.J[j]);for(const s in m.grip)for(const j in m.grip[s])m.grip[s][j]=new V(...m.grip[s][j]);
-   const p=new Uint16Array(buf,l.p,n*3),nn=new Int8Array(buf,l.nn,n*4),u=new Uint16Array(buf,l.u,n*2),K=new Uint8Array(buf,l.k,n),w=new Uint8Array(buf,l.w,n*4),A=[3,3,2,3,4].map(q=>new Float32Array(n*q)),[X,N,U,Co,W]=A;
-   for(let i=0;i<n;i++){const cl=K[i]===1,v=u[i*2+1]/65535,ao=nn[i*4+3]/127;for(let q=0;q<3;q++){N[i*3+q]=nn[i*4+q]/127;X[i*3+q]=m.mn[q]+p[i*3+q]/65535*(m.mx[q]-m.mn[q])+(cl?N[i*3+q]*(v<.41?.0055:-.001):0);Co[i*3+q]=q?.34+.66*ao:.4+.6*ao}U[i*2]=u[i*2]/65535+(cl?1:0);U[i*2+1]=v;for(let q=0;q<4;q++)W[i*4+q]=w[i*4+q]/255}
-   const g=m.g=new T.BufferGeometry();['position','normal','uv','color','skinWeight'].forEach((s,i)=>g.setAttribute(s,new T.BufferAttribute(A[i],[3,3,2,3,4][i])));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,l.j,n*4),4));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,l.i,l.t*3),1));
-   const J=m.J,B=m.rest={};m.len={};for(const s of ['Left','Right']){for(const [x,y,z] of [['Arm','ForeArm','Hand'],['UpLeg','Leg','Foot']]){const A=J[s+x],C=J[s+y],E=J[s+z],pole=C.clone().sub(A.clone().add(E).multiplyScalar(.5));B[s+x]=basis(new Q(),C.clone().sub(A),pole).invert();B[s+y]=basis(new Q(),E.clone().sub(C),pole).invert();m.len[s+x]=A.distanceTo(C)*MS;m.len[s+y]=C.distanceTo(E)*MS}}
-   const mt=m.mat=new T.MeshStandardMaterial({map:tex[k],normalMap:tex.folds,normalScale:new T.Vector2(1.4,-1.4),vertexColors:true,alphaTest:.42,roughness:.85,side:T.DoubleSide,shadowSide:T.BackSide});m.top={value:new T.Color()};m.leg={value:new T.Color()};
-   mt.onBeforeCompile=s=>{s.uniforms.uCloth={value:tex.cloth};s.uniforms.uTop=m.top;s.uniforms.uLeg=m.leg;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uCloth;uniform vec3 uTop,uLeg;')
-    .replace('#include <map_fragment>','vec4 sA=texture2D(map,vMapUv),sB=texture2D(uCloth,vMapUv-vec2(1.,0.));float isC=step(1.,vMapUv.x);diffuseColor*=mix(sA,vec4(sB.rgb*mix(uTop,uLeg,step(.41,vMapUv.y)),1.),isC);')
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=.88;if(vMapUv.x<.5)roughnessFactor=.55;else if(vMapUv.x<.625&&vMapUv.y>.75&&vMapUv.y<.875)roughnessFactor=.15;')
-    .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*isC;'))}}}
- /* one foot over a full cycle u: heel down, flat, up on the toe, then swung forward */
- const foot=(u,x,o)=>{u-=Math.floor(u);const at=q=>{const r=-o.heel*(1-smooth(q/.2))+o.toe*smooth((q-.52)/.48),s=S(r),k=C(r),z=lerp(o.zf,o.zb,q);return r<0?[.07*k-.05*s,z-.05+.07*s+.05*k,r]:[.07*k+.13*s,z+.13+.07*s-.13*k,r]};
-  if(u<o.duty){const q=at(u/o.duty);return[x,q[0],q[1],x*.9,q[2]]}
-  const q=(u-o.duty)/(1-o.duty),A=at(1),B=at(0),e=smooth(q);return[x,lerp(A[0],B[0],e)+o.lift*S(Math.PI*Math.pow(q,.85)),lerp(A[1],B[1],q*.35+e*.65),x*.9,lerp(A[2],B[2],smooth(q*1.25))+o.kick*S(Math.PI*Math.min(1,q*1.35))*(1-q)]};
- const WK=v=>{const k=clamp(v/1.5,.3,1.15);return{duty:.62,zf:.36*k,zb:-.47*k,heel:.32*k,toe:.62*k,lift:.045,kick:.25,h:.838,bob:.014,sway:.022,cy:.1,py:-.09*k,arm:.42*k,el:.3,ex:.22,lean:.035}},RN=v=>({duty:.31,zf:.3,zb:-.54,heel:.05,toe:.85,lift:.27,kick:.75,h:.8,bob:-.034,sway:.008,cy:.24,py:-.12,arm:.8,el:1.5,ex:.35,lean:.17+.015*v});
- const cycle=(ph,o)=>{const u=ph/6.2832,k=C(ph),m=C((u-o.duty/2)*6.2832);return[o.sway*m,o.h+o.bob*C((u-o.duty/2)*12.566),-.01,o.py*k,.03*m,o.lean,0,o.cy*k,0,0,.02-o.arm*k,o.el+o.ex*Math.max(0,-k),.1,.02+o.arm*k,o.el+o.ex*Math.max(0,k),.1,...foot(u,.085,o),...foot(u+.5,-.085,o)]};
- const POSE={idle:t=>{const s=S(t*.55),w=.5+.5*clamp(s*2.2,-1,1),br=S(t*1.6);return[lerp(-.035,.035,w),.848+br*.003,0,lerp(.07,-.07,w),lerp(.035,-.035,w),.015+br*.008,0,S(t*.4)*.05,.02+S(t*.31)*.04,S(t*.37)*.35*Math.max(0,S(t*.21)),.05+br*.01,.26,.13,.03,.3,.13,.12,.07,.03,.3,0,-.12,.07,-.02,-.3,0]},
-  crouch:()=>[0,.72,-.05,0,0,.5,0,0,-.1,0,.75,.7,.2,.75,.7,.2,.12,.07,.12,.1,0,-.12,.16,-.2,-.1,.5],
-  // stepping over a sill: one leg high and ahead, a hand on the frame
-  step:s=>{const L=[.1,.46,.34,0,-.15],R=[.1,.07,-.12,0,.1],m=q=>[-q[0],...q.slice(1)];return[0,.78,-.02,0,s*.08,.42,s*.1,0,.05,0,s>0?1.5:.5,.5,.2,s>0?.5:1.5,.5,.2,...(s>0?[...L,...m(R)]:[...R,...m(L)])]},
-  sit:()=>[0,.5,0,0,0,.05,0,0,.02,0,.75,.75,.1,.75,.75,.1,.11,.12,.42,.1,0,-.11,.12,.42,-.1,0],
-  ride:()=>[0,.98,-.02,0,0,.26,0,0,-.1,0,1,.5,.2,1,.5,.2,.165,.42,.24,.12,.1,-.165,.42,.24,-.12,.1],
-  pulled:k=>[0,.76,0,0,0,.42*k,0,.15*k,-.25,0,1.25,.45,.35,1.0,.6,.45,.12,.07,.16,.1,0,-.12,.12,-.24,-.1,.35],
-  shout:t=>[.02,.845,0,0,0,.1+.05*S(t*9),0,.12*S(t*4.5),-.06,0,1.35+.3*S(t*9),1.0,.25,.35,1.5,.6,.13,.07,.12,.25,0,-.13,.07,-.08,-.35,0],
-  ask:t=>[0,.846,0,0,0,.09,0,.05*S(t*3),.02,0,.55+.12*S(t*4),1.15,.2,.55+.12*S(t*4+.7),1.15,.2,.12,.07,.05,.2,0,-.12,.07,-.03,-.25,0],
-  // braced against the vehicle, pulling
-  haul:k=>[0,.8-.03*k,-.06*k,0,0,.3-.42*k,0,0,0,0,1.3,.4+.5*k,.12,1.3,.4+.5*k,.12,.13,.07,.24,.2,0,-.14,.07,-.26,-.3,0]};
- class Person{constructor(k){const m=this.m=bank[k],g=this.g=new T.Group();this.bones=m.bones.map(()=>{const q=new T.Bone();q.scale.setScalar(MS);g.add(q);return q});this.b=Object.fromEntries(m.bones.map((n,i)=>[n,this.bones[i]]));
-   const x=this.mesh=new T.SkinnedMesh(m.g,m.mat);x.bind(new T.Skeleton(this.bones,m.bones.map(n=>new T.Matrix4().makeTranslation(-m.J[n].x,-m.J[n].y,-m.J[n].z))),new T.Matrix4());x.castShadow=x.receiveShadow=true;x.frustumCulled=false;x.userData.keep=true;g.add(x);g.scale.setScalar(SZ);this.ph=0;this.v=0;this.t=Math.random()*9;this.now=null;this.reach=[null,null];this.rw=0;this.set(POSE.idle(0))}
-  wear(top,leg='#ffffff'){this.m.top.value.set(top);this.m.leg.value.set(leg);return this}
-  next(f,t){const A=this.b[f],J=this.m.J;return this.b[t].position.copy(J[t]).sub(J[f]).multiplyScalar(MS).applyQuaternion(A.quaternion).add(A.position)}
-  limb(n1,n2,n3,to,pole){const l1=this.m.len[n1],l2=this.m.len[n2],A=this.b[n1].position;d.subVectors(to,A);const L=clamp(d.length(),.1,(l1+l2)*.9985);d.normalize();po.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();const x=clamp((l1*l1-l2*l2+L*L)/(2*L),-l1,l1),h=Math.sqrt(Math.max(0,l1*l1-x*x)),K=this.b[n2].position.copy(A).addScaledVector(d,x).addScaledVector(po,h),Z=this.b[n3].position.copy(A).addScaledVector(d,L);
-   h3.copy(po);kn.subVectors(K,A);basis(this.b[n1].quaternion,kn,h3).multiply(this.m.rest[n1]);kn.subVectors(Z,K);basis(this.b[n2].quaternion,kn,h3).multiply(this.m.rest[n2])}
-  set(p){this.now=p;const b=this.b,m=this.m;qp.setFromEuler(E.set(p[5]*.35,p[3],p[4],'YXZ'));qc.setFromEuler(E.set(p[5],p[7],p[6],'YXZ'));b.Hips.quaternion.copy(qp);b.Hips.position.set(0,.03,0).applyQuaternion(qp);b.Hips.position.x+=p[0];b.Hips.position.y+=p[1];b.Hips.position.z+=p[2];
-   let pr='Hips';for(const [n,k] of [['Spine',.35],['Spine1',.7],['Spine2',1]]){this.next(pr,n);b[n].quaternion.slerpQuaternions(qp,qc,k);pr=n}
-   this.next('Spine2','Neck');qh.setFromEuler(E.set(p[5]*.3+p[8],p[9],p[6]*.3,'YXZ'));b.Neck.quaternion.slerpQuaternions(qc,qh,.5);this.next('Neck','Head');b.Head.quaternion.copy(qh);
-   for(const i of [0,1]){const s=i?-1:1,D=i?'Right':'Left',o=10+i*3,A=p[o],B=Math.max(.12,p[o+1]),O=p[o+2],W=this.reach[i]?this.rw:0;
-    this.next('Spine2',D+'Shoulder');b[D+'Shoulder'].quaternion.copy(qc).multiply(qi.setFromEuler(E.set(0,-s*Math.max(0,S(A))*.25,s*Math.max(0,-C(A))*.4,'YXZ')));this.next(D+'Shoulder',D+'Arm');const sh=b[D+'Arm'].position;
-    h1.set(s*S(O),-C(A)*C(O),S(A)*C(O)).applyQuaternion(qc);h2.set(s*S(O)*.45,-C(A+B),S(A+B)).normalize().applyQuaternion(qc).multiplyScalar(m.len[D+'ForeArm']).addScaledVector(h1,m.len[D+'Arm']).add(sh);if(W)h2.lerp(this.reach[i],W);if(W>.5)h1.set(s*.5,-1,-.4);this.limb(D+'Arm',D+'ForeArm',D+'Hand',h2,h1);b[D+'Hand'].quaternion.copy(b[D+'ForeArm'].quaternion);
-    this.next('Hips',D+'UpLeg');const f=16+i*5;this.limb(D+'UpLeg',D+'Leg',D+'Foot',h1.set(p[f],p[f+1],p[f+2]),h2.copy(FW).applyAxisAngle(UP,p[f+3]));b[D+'Foot'].quaternion.setFromEuler(E.set(p[f+4],p[f+3],0,'YXZ'))}}
-  // walking, running or standing at speed v (world units a second); a second pose can be laid over it
-  move(dt,v,over,k=0){this.t+=dt;v/=SZ;this.v+=clamp(v-this.v,-14*dt,11*dt);const u=this.v,r=smooth((u-1.9)/1.1),w=WK(u),n=RN(u);this.ph=(this.ph+dt*6.2832*lerp(u*w.duty/(w.zf-w.zb),u*n.duty/(n.zf-n.zb),r))%6.2832;
-   let p=u<.05?POSE.idle(this.t):mix(POSE.idle(this.t),r<=0?cycle(this.ph,w):r>=1?cycle(this.ph,n):mix(cycle(this.ph,w),cycle(this.ph,n),r),smooth(u/.7));p=p.slice();p[5]+=clamp((v-u)*.05,-.18,.2);p[6]-=(this.turn||0)*.05*Math.min(1,u/3);if(k>0)p=mix(p,over,k);this.to(p,dt,16)}
-  // glide to a pose, so that nothing ever jumps; feet that carry weight are not delayed
-  to(p,dt,q=12){const k=1-Math.exp(-q*dt),o=this.now;this.set(this.v>.3?p.map((v,i)=>i<3||i>15?lerp(o[i],v,Math.min(1,k*3)):lerp(o[i],v,k)):mix(o,p,k))}
-  hold(i,p){if(!p){this.reach[i]=null;return}this.g.updateWorldMatrix(true,false);this.reach[i]=this.g.worldToLocal((this.reach[i]||new V()).copy(p))}}
- const R={ready:false,Person,POSE,mix,smooth,SZ};
- window.manReady=()=>{const D=window.MAN;if(!D||R.started)return;R.started=true;const L=new T.TextureLoader(),tex={};Promise.all(Object.keys(D.tex).map(k=>L.loadAsync(D.tex[k]).then(t=>{t.flipY=false;t.anisotropy=4;if(k!=='folds')t.colorSpace=T.SRGBColorSpace;tex[k]=t}))).then(()=>{load(D,tex);window.MAN=null;R.me=new Person('me').wear('#1fb0aa');R.own=new Person('own').wear('#f0ead8','#8d8578');R.ready=true;
-   const g=new T.Group();g.add(R.me.g,R.own.g);scene.add(g);renderer.compile(scene,cam);for(const k in tex)renderer.initTexture(tex[k]);scene.remove(g);g.clear();R.own.g.visible=false;scene.add(R.own.g);if(P.g&&(P.type==='bike'||P.type==='foot')&&!G.ride)setVehicle(P.type,P.col)}).catch(e=>console.error(e))};
- if(window.MAN)manReady();return R})();
 /* ============ 10b. ON FOOT ============
    The player can get out, walk and run about, and drive off in any vehicle in the town: stop it, then ask nicely (most people
    agree, some want 50 rupees, a few refuse) or just take it, and then the owner shouts and the police come after the player.
@@ -1700,7 +1747,7 @@ function getOut(){if(!canLeave())return;if(Math.hypot(P.vx,P.vz)>2.2){toast(tx('
   G.cam0=G.camMode;if(G.camMode===2)G.camMode=0;P.ride=type;P.hp=100;P.dead=false;setVehicle('foot');P.vx=P.vz=P.f=P.steer=P.lean=0;P.shake=P.tilt=P.flip=0;P.x=to.x;P.z=to.z;P.y=0;P.h=Math.atan2(to.x-e.x,to.z-e.z);ch=e.h;L.y=0;for(const w of crowd)w.visible=false;G.path=[];
   if(P.g)P.g.position.set(P.x,0,P.z);app.classList.add('foot');crash(.25,500);F.t=0;if(P.g.man){G.grab={e,how:'out',step:9,t:0,sd:Math.sign(inside2(e,to.x,to.z)[0])||1,to};grabStep(0)}if(!G.footTold){G.footTold=1;toast(tx('footh'),2.6)}}
 /* ---- moving like a person ---- */
-const turnTo=(a,b,k)=>a+angDiff(b,a)*k,ASTR={bike:1,tractor:1},LIFT={...SEATY,bike:0,tractor:.5};
+const turnTo=(a,b,k)=>a+angDiff(b,a)*k,ASTR={bike:1,tractor:1},LIFT={auto:.27,car:.05,jeep:.2,bus:.66,truck:.86,bike:0,tractor:.52};
 const rideY=(t,v)=>v*LIFT[t]+Math.sin(v*Math.PI)*(ASTR[t]?.3:t==='truck'||t==='bus'?.35:.05);
 /* the driver's door: a panel that swings open over a dark opening */
 const DW={car:{x:1.0,y:.76,h:.62,z:.55,l:1.04},jeep:{x:1.0,y:.8,h:.66,z:.55,l:.98},truck:{x:1.36,y:1.55,h:1.25,z:3.45,l:1.0},bus:{x:1.47,y:1.6,h:1.6,z:5.1,l:.9}},DR={g:null,e:null,a:0,to:0,s:1,geo:{}};
@@ -1723,9 +1770,9 @@ function manStep(dt,v){const m=P.g.man,q=G.grab,A=MAN.POSE;let k=0,over=null,w=0
 const UPV=new T.Vector3(0,1,0);
 /* on the motorcycle: hands on the grips, feet on the pegs, weight moving with the bike */
 function seatRider(g){const m=g.rider=MAN.me;m.g.position.set(0,0,-.32);m.g.rotation.set(0,0,0);m.v=m.rw=0;m.rw=1;m.reach=[new T.Vector3(),new T.Vector3()];g.outer.add(m.g);if(!m.hat){m.hat=new T.Group();const w=new T.MeshStandardMaterial({color:'#f2efe8',roughness:.3,side:T.DoubleSide}),k=new T.MeshStandardMaterial({color:'#1a1c21',roughness:.6,side:T.DoubleSide}),dome=(r,a,l,t0,t,c)=>{const q=new T.Mesh(new T.SphereGeometry(r,30,14,a,l,t0,t),c);q.scale.set(.88,1.06,1.08);q.castShadow=true;q.userData.keep=true;m.hat.add(q)};dome(.132,0,6.2832,0,1.14,w);dome(.132,Math.PI/2+1.0,6.2832-2.0,1.12,1.0,w);dome(.1335,0,6.2832,1.08,.1,k);dome(.1335,Math.PI/2+1.0,6.2832-2.0,2.05,.1,k);m.hat.position.set(0,.112,.01);m.hat.userData.keep=true;m.b.Head.add(m.hat)}m.hat.visible=true;riderStep(g,0)}
-function riderStep(g,dt){const m=g.rider,p=MAN.POSE.ride(),f=clamp(P.f/36,0,1);m.t+=dt;const st=P.steer||0;p[5]+=.16*f-clamp((P.pitch||0)*2,-.1,.12);p[1]+=.012*Math.sin(G.time*31)*f;p[6]=-(P.lean||0)*.12;p[9]=st*.3;p[8]-=.12*f;if(!P.f||Math.abs(P.f)<.6&&G.mode==='play'){p[16]=.3;p[17]=.07;p[18]=.2;p[20]=0}
+function riderStep(g,dt){const m=g.rider,p=MAN.POSE.ride(),f=clamp(P.f/36,0,1);m.t+=dt;const st=P.steer||0;p[5]+=.16*f-clamp((P.pitch||0)*2,-.1,.12);p[1]+=.012*Math.sin(G.time*31)*f;p[6]=-(P.lean||0)*.12;p[9]=st*.3;p[8]-=.12*f;if(!P.f||Math.abs(P.f)<.6&&G.mode==='play'){p[16]=.27;p[17]=.07;p[18]=.16;p[20]=0}
   for(const i of [0,1]){const s=i?-1:1;m.reach[i].set(s*GRIP[0],GRIP[1],GRIP[2]-s*st*.05)}if(dt)m.to(p,dt,14);else m.set(p)}
-const GRIP=[.325,1.16,.56];
+const GRIP=[.295,1.055,.505];
 /* ---- the owner of a taken vehicle ---- pulled out of the seat, a few stumbling steps, then shouting and a short run after it. Never hurt. */
 const OW={on:null,t:0,p:null},TOPS=['#f0ead8','#c9a27a','#7ea0c4','#b9c98a','#d8b0a0'],PANT=['#8d8578','#ffffff','#6d6a78'];
 function ownerPull(e,sd,angry){const p=OW.p=MAN.own,a=MAN.POSE;p.wear(TOPS[Math.random()*TOPS.length|0],PANT[Math.random()*PANT.length|0]);p.v=0;p.now=a[ASTR[e.type]?'ride':'sit']();p.reach=[null,null];doorOn(e,sd);
@@ -1742,7 +1789,7 @@ function ownerStep(dt){doorStep(dt);if(!OW.on||!MAN.ready)return;const o=OW,p=o.
   const w=o.way[0];if(!w){go(0,g.rotation.y);p.move(dt,o.v);return}const h=Math.atan2(w.x-g.position.x,w.z-g.position.z);face(h,5);go(1.6,g.rotation.y);p.move(dt,o.v);if(Math.hypot(w.x-g.position.x,w.z-g.position.z)<.4)o.way.shift()}
 /* taking over: the traffic vehicle turns into the player's own */
 function board(e){const {type,col,x,z,h,hp}=e,own=e.own;if(own)drop(e);else{swapMesh(e,false);e.halt=0;spawn(e)}
-  setVehicle(type,col);P.x=x;P.z=z;P.h=h;P.vx=P.vz=P.f=0;P.y=rampAt(x,z);P.vy=0;P.air=false;P.hp=hp===undefined?100:Math.max(hp,1);P.dead=false;P.bump=.8;P.hold=false;P.steer=0;G.camMode=G.cam0===2&&!P.g.ck?0:G.cam0||0;app.classList.remove('foot');crash(.3,500);steerShow();stickHome();for(const k in K)K[k]=0;G.pathT=0;L.y=0;
+  setVehicle(type,col);P.x=x;P.z=z;P.h=h;P.vx=P.vz=P.f=0;P.y=rampAt(x,z);P.vy=0;P.air=false;P.hp=hp===undefined?100:Math.max(hp,1);P.dead=false;P.g.position.set(x,P.y,z);P.g.rotation.set(0,h,0);P.bump=.8;P.hold=false;P.steer=0;G.camMode=G.cam0===2&&!P.g.ck?0:G.cam0||0;app.classList.remove('foot');crash(.3,500);steerShow();stickHome();for(const k in K)K[k]=0;G.pathT=0;L.y=0;
   if(!G.job||(type==='bus')!==!!G.job.bus)newPickup();applySet()}
 function swapMesh(e,bare){const g=trafficMesh(e.type,e.col,bare);g.rotation.order='YXZ';g.position.copy(e.g.position);g.rotation.copy(e.g.rotation);g.visible=e.g.visible;scene.remove(e.g);scene.add(g);e.g=g}
 // the driver gets out and walks off along the footpath; one of the passers-by who is out of sight plays the part
@@ -1756,13 +1803,22 @@ function theft(){if(!SET.cops)return;G.slips++;G.due.theft=(G.due.theft||0)+1;G.
 function footAct(i){if(G.mode!=='play'||G.bust)return;if(P.type!=='foot'){if(!i)getOut();return}if(G.grab||P.hold)return;const e=F.e;
   if(!e&&i&&F.far){F.far.halt=9;say(P.x,3.2,P.z,tx('grabme'));grab(F.far,'take');return}if(!e){if(!i&&F.ctx==='halt'&&F.far){F.far.halt=8;P.g.wave=1.1;P.h=Math.atan2(F.far.x-P.x,F.far.z-P.z);say(P.x,3.2,P.z,tx('haltme'));whistle()}return}
   if(e.own){if(!i)grab(e,'sit');return}e.halt=9;if(i){say(P.x,3.2,P.z,tx('grabme'));grab(e,'take')}else{G.grab={e,how:'ask',step:-1,t:0};P.h=Math.atan2(e.x-P.x,e.z-P.z);say(P.x,3.2,P.z,tx('askme'))}}
+/* the G key: one press is enough. Driving: brake and get out. On foot: sit in your own vehicle, or run to the nearest one, pull the driver out and take it.
+   Pressed a little early (nothing near, still climbing out), it is remembered for a few seconds. */
+function oneKey(){if(G.mode!=='play'||G.bust)return;if(P.type!=='foot'){if(canLeave())P.wantOut=3;return}F.want=10;wantStep(0);if(F.want>0&&!G.grab)toast(tx('footh'),1.6)}
+function wantStep(dt){if(!(F.want>0))return;F.want-=dt;if(G.grab||P.hold||G.bust)return;lookRound();let e=F.e;if(!e){let b=70;for(const q of ents)if(q.kind==='veh'&&q.state==='go'&&q.g.visible){const d=Math.hypot(q.x-P.x,q.z-P.z)-q.s.hl;if(d<b){b=d;e=q}}}if(!e)e=summon();if(!e)return;F.want=0;if(e.own){grab(e,'sit');return}e.halt=18;say(P.x,3.2,P.z,tx('grabme'));grab(e,'take')}
+// an empty road: a vehicle from somewhere out of sight turns up on this street, a little way off
+function summon(){const n=near(P.x,P.z,true);if(!n)return null;const E=n.e,A=nodes[E.a],B=nodes[E.b],t=(P.x-A.x)*E.ux+(P.z-A.z)*E.uz,c=ents.filter(e=>e.kind==='veh'&&!e.own&&e.type!=='bus'&&e.type!=='truck'&&(e.state==='off'||Math.hypot(e.x-P.x,e.z-P.z)>100));if(!c.length)return null;const e=c[Math.random()*c.length|0];let best=null;
+  for(const d of [34,-34,46,-46,24,-24,14,-14]){const q=t+d;if(q<4||q>E.L-4)continue;const up=d>0?-1:1,sd=(E.h*.5)*1,x=A.x+E.ux*q+E.uz*up*sd,z=A.z+E.uz*q-E.ux*up*sd;if(ents.some(o=>o!==e&&o.kind==='veh'&&o.state!=='off'&&Math.hypot(o.x-x,o.z-z)<7))continue;const o={x,z,up};if(!onView(o)){best=o;break}best=best||o}
+  if(!best)return null;Object.assign(e,{x:best.x,z:best.z,y:0,rx:0,rz:0,vx:0,vz:0,vy:0,t:0,v:6,e:E,from:best.up>0?E.a:E.b,to:best.up>0?E.b:E.a,h:Math.atan2(E.ux*best.up,E.uz*best.up),state:'go',stop:0,jam:0,halt:0,by:null});e.side=laneOf(E,e);e.g.visible=true;e.g.position.set(e.x,0,e.z);return e}
+function outStepKey(dt){if(!(P.wantOut>0))return;P.wantOut-=dt;if(K.gas||!canLeave()){P.wantOut=0;return}P.vx*=Math.exp(-5*dt);P.vz*=Math.exp(-5*dt);if(Math.hypot(P.vx,P.vz)<2){P.wantOut=0;getOut()}else if(P.wantOut<=0)P.wantOut=.1}
 function grab(e,how){const s=e.s,[a,l]=inside2(e,P.x,P.z),z=DOOR[e.type],free=sd=>{const p=local(e,sd*(s.hw+.6),z);return!walls.at(p.x,p.z).some(w=>inside(w,p.x,p.z,.25))};let sd=e.type==='bike'||e.type==='auto'||e.type==='tractor'?Math.sign(a)||1:-1;if(!free(sd)&&free(-sd))sd=-sd;const way=[];
   if(Math.sign(a||1)!==sd&&Math.abs(l)<s.hl+.5){const q=(l>0?1:-1)*(s.hl+.8);way.push(local(e,-sd*(s.hw+.6),q),local(e,sd*(s.hw+.7),q))}way.push(local(e,sd*(s.hw+.6),z));G.grab={e,how,step:0,t:0,sd,way}}
 function grabStep(dt){const q=G.grab,e=q.e,g=P.g;q.t+=dt;if(!ents.includes(e)||e.state!=='go'&&e.state!=='parked'||G.bust){G.grab=null;return}if(!e.own)e.halt=Math.max(e.halt||0,2);
   if(q.step===-1){g.m.geometry=footGeos().stand;if(q.t>1.15&&!q.ans){q.ans=true;const v=Math.random(),k=v<.6?'yes'+(Math.random()*3|0):v<.85&&G.cash>=50?'pay0':v<.85?'yes0':'no'+(Math.random()*2|0);q.k=k;say(e.x,3.6,e.z,tx(k));beep(k[0]==='n'?300:620,.12,'triangle',.15,k[0]==='n'?200:820)}
     if(q.t>2.5){if(q.k[0]==='n'){G.grab=null;e.halt=2.5;return}if(q.k==='pay0'){G.cash-=50;say(P.x,3.2,P.z,'−₹50',true)}grab(e,'ask')}return}
   if(q.how==='out'){outStep(q,g,dt);return}
-  if(q.step===0){const near1=q.way.length<2;if(near1&&(e.v||0)>.4&&q.t<8){const p=local(e,q.sd*(e.s.hw+.6),DOOR[e.type]);if(q.way.length)Object.assign(q.way[0],p)}if(!q.way.length||stride(g,q.way[0],dt,q.how==='take'?7:5.2)&&!(near1&&(e.v||0)>.4)||q.t>8){q.way.shift();if(!q.way.length||q.t>8){if(Math.hypot(...inside2(e,g.position.x,g.position.z))>e.s.hl+4){G.grab=null;return}q.step=e.own?2:1;q.t=0;if(!e.own){swapMesh(e,true);ownerOut(e,local(e,q.sd*(e.s.hw+1.5),DOOR[e.type]-.7),q.how==='take',q.sd);crash(.25,500);if(q.how==='take')theft()}}}P.x=g.position.x;P.z=g.position.z;P.h=g.rotation.y;P.f=4;return}
+  if(q.step===0){const near1=q.way.length<2;if(near1&&(e.v||0)>.4&&q.t<12){const p=local(e,q.sd*(e.s.hw+.6),DOOR[e.type]);if(q.way.length)Object.assign(q.way[0],p)}if(!q.way.length||stride(g,q.way[0],dt,q.how==='take'?(q.way.length<2&&Math.hypot(q.way[0].x-P.x,q.way[0].z-P.z)>9?9.5:7):5.2)&&!(near1&&(e.v||0)>.4)||q.t>12){q.way.shift();if(!q.way.length||q.t>12){if(Math.hypot(...inside2(e,g.position.x,g.position.z))>e.s.hl+4){G.grab=null;return}q.step=e.own?2:1;q.t=0;if(!e.own){swapMesh(e,true);ownerOut(e,local(e,q.sd*(e.s.hw+1.5),DOOR[e.type]-.7),q.how==='take',q.sd);crash(.25,500);if(q.how==='take')theft()}}}P.x=g.position.x;P.z=g.position.z;P.h=g.rotation.y;P.f=4;return}
   if(q.step===1){g.m.geometry=footGeos().stand;P.f=0;g.rotation.y=P.h=Math.atan2(e.x-P.x,e.z-P.z);if(q.t>(g.man?q.how==='take'?.95:1.25:q.how==='take'?.25:.7)){q.step=2;q.t=0}return}
   const v=Math.min(1,q.t/(g.man?q.how==='take'?.5:.7:.42)),d=local(e,q.sd*(e.s.hw+.6),DOOR[e.type]),p=local(e,0,DOOR[e.type]);g.m.geometry=g.poses[1];g.position.set(lerp(d.x,p.x,v),g.man?rideY(e.type,v):Math.sin(v*Math.PI)*.25+v*SEATY[e.type],lerp(d.z,p.z,v));if(g.man)g.rotation.y=turnTo(Math.atan2(e.x-P.x,e.z-P.z),e.h,v);if(v>=1){doorShut(e);const how=q.how;G.grab=null;board(e);toast(tx(how==='take'?'stolen':how==='sit'?P.type:'took'),how==='take'?2.6:1.6)}}
 function footStep(dt){const g0=P.g,x0=g0.position.x,z0=g0.position.z;footMove(dt);if(g0.man&&P.g===g0)manStep(dt,Math.hypot(g0.position.x-x0,g0.position.z-z0)/Math.max(dt,1e-4))}
@@ -1981,7 +2037,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){closeMap()
 P.type='auto';{for(const el of app.querySelectorAll('.wx'))for(const k in WXI){const b=document.createElement('button');b.type='button';b.dataset.wx=k;b.innerHTML=ic(k==='sun'?'day':k)+`<span data-t="w_${k}"></span>`;b.onclick=()=>setWeather(k);el.append(b)}}
 setVehicle('auto');setTime('day');goMenu();{let k='sun';try{k=localStorage.getItem('shahada-weather')||'sun'}catch(e){}setWeather(WEATHER[k]||k==='auto'?k:'sun',true)}
 for(const b of app.querySelectorAll('.lang'))b.onclick=()=>setLang(LANGS[(LANGS.indexOf(lang)+1)%3]);setLang(lang);$('play').disabled=false;
-window.shahada={MAN,OW,F,footAct,getOut,J,HOARD,setCrowd,P,G,K,step,draw,start,setTime,setVehicle,place,PLACES,renderer,houses,near,flip,vehicle,trafficMesh,pedMesh,animalMesh,L,NEAR,Band,STATIONS,radio,tune,nextCam,VO,speak,yell,hit,findPath,navStep,RAMPS,rampAt,mm,menuTick,MOTOR,loops,initAudio,ac:()=>AC,cops,guards,slip,payFine,officer,policeStep,crowd,alight,newRoute,jobArrive,placeAt,setWeather,engineVoice,WEATHER,uWet,uSnow,thunder,claps,heaps,mirT,uRf,waiterFor:k=>seatWaiter(k),SET,applySet,setFare,rider,leaver,waiter,beside,YELL,nearStep,slots,trees,updCam,playerMesh,scene,ents,T,openMap,closeMap,setLang,repair,setWay,BM,AREAS,hurt,TXT,hornVoice,HORNS,cam,stop:()=>{loop=()=>{}}};
+window.shahada={NPC,oneKey,MAN,OW,F,footAct,getOut,J,HOARD,setCrowd,P,G,K,step,draw,start,setTime,setVehicle,place,PLACES,renderer,houses,near,flip,vehicle,trafficMesh,pedMesh,animalMesh,L,NEAR,Band,STATIONS,radio,tune,nextCam,VO,speak,yell,hit,findPath,navStep,RAMPS,rampAt,mm,menuTick,MOTOR,loops,initAudio,ac:()=>AC,cops,guards,slip,payFine,officer,policeStep,crowd,alight,newRoute,jobArrive,placeAt,setWeather,engineVoice,WEATHER,uWet,uSnow,thunder,claps,heaps,mirT,uRf,waiterFor:k=>seatWaiter(k),SET,applySet,setFare,rider,leaver,waiter,beside,YELL,nearStep,slots,trees,updCam,playerMesh,scene,ents,T,openMap,closeMap,setLang,repair,setWay,BM,AREAS,hurt,TXT,hornVoice,HORNS,cam,stop:()=>{loop=()=>{}}};
 applySet();await tick(.97);step(1/60);draw(1/60);await tick(1);draw(1/60);
 $('load').classList.add('off');setTimeout(()=>$('load').hidden=true,400);
 /* the Android app to download: not inside the app, not on an iPhone; in a new tab when the game sits in another page */$('apk').hidden=!!window.ShahadaApp||/iPhone|iPad|iPod/.test(navigator.userAgent);if(window.top!==window.self)$('apk').target='_blank';requestAnimationFrame(t=>{last=t;loop(t)});if(window.ShahadaApp)initAudio();{const m=document.createElement('script');m.src='music.js';document.body.append(m)}
