@@ -6,7 +6,7 @@
 
 <p align="center"><b>Ride Mania is a 3D open-world driving game on real city streets. First city: Shahada, India.</b><br>Pick up passengers, dodge the traffic police and fly off a ramp, all in your browser.</p>
 
-<p align="center"><a href="https://github.com/TahirMansuri/Shahada-Ride/raw/apk/ride-mania.apk"><img src="https://img.shields.io/badge/ANDROID%20APP-Download%20APK-2a8f43?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app"></a></p>
+<p align="center"><a href="https://github.com/TahirMansuri/Ride-Mania/raw/apk/ride-mania.apk"><img src="https://img.shields.io/badge/ANDROID%20APP-Download%20APK-2a8f43?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app"></a></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/Map-real%20Shahada%20streets-0b8f8c?style=for-the-badge&logo=openstreetmap&logoColor=white" alt="The real streets of Shahada">
@@ -128,13 +128,13 @@ Cause too much trouble and the **traffic police** come after you.
 No install and no build. Download the code and open `index.html`:
 
 ```bash
-git clone https://github.com/TahirMansuri/Shahada-Ride.git
+git clone https://github.com/TahirMansuri/Ride-Mania.git
 ```
 
 > [!NOTE]
 > You need an internet connection, because Three.js and the font load from the web.
 
-**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Shahada-Ride/raw/apk/ride-mania.apk) and open it on a phone with Android 7 or newer. It works without internet. To build it yourself, run `android/build.sh`; the tools it needs are listed at the top of the script.
+**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Ride-Mania/raw/apk/ride-mania.apk) and open it on a phone with Android 7 or newer. It works without internet. To build it yourself, run `android/build.sh`; the tools it needs are listed at the top of the script.
 
 <a name="code"></a>
 <p align="center"><img src="docs/h-code.png" alt="Inside the code" height="74"></p>
