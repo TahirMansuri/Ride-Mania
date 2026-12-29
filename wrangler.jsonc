@@ -1,6 +1,6 @@
 {
   // वेबसाइट: Cloudflare पर सिर्फ़ गेम की फ़ाइलें जाती हैं, कोई सर्वर कोड नहीं। क्या नहीं भेजना है वह .assetsignore में
-  "name": "shahada",
+  "name": "ride-mania",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "./" }

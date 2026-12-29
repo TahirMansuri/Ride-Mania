@@ -39,4 +39,4 @@ for lang in ('mr','hi','en'):
       T[kind].append(row)
   sf.write(f'{TMP}/t.wav',np.concatenate(track),SR);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{TMP}/t.wav','-b:a','64k',f'{TMP}/t.mp3'],check=True)
   d=open(f'{TMP}/t.mp3','rb').read();print(lang,sum(len(r) for v in T.values() for r in v),'lines',round(pos/SR,1),'s',len(d)//1024,'KB');out[lang]={'t':T,'d':base64.b64encode(d).decode()}
-open(f'{ROOT}/voices.js','w').write('/* Voices for Shahada Ride, packed by tools/pack_voices.py from the recordings in voices/.\n   t: [start, length] in seconds of each line, a man first and then a woman; d: the MP3 as base64 */\nwindow.VOICES='+json.dumps(out,separators=(',',':'))+';\n')
+open(f'{ROOT}/voices.js','w').write('/* Voices for Ride Mania, packed by tools/pack_voices.py from the recordings in voices/.\n   t: [start, length] in seconds of each line, a man first and then a woman; d: the MP3 as base64 */\nwindow.VOICES='+json.dumps(out,separators=(',',':'))+';\n')
