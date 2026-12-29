@@ -1,6 +1,6 @@
 # 🛺 Ride Mania for Android
 
-**[⬇️ Download ride-mania.apk](https://github.com/TahirMansuri/Shahada-Ride/raw/apk/ride-mania.apk)** (version 1.3, about 2 MB, Android 7 or newer, works without internet)
+**[⬇️ Download ride-mania.apk](https://github.com/TahirMansuri/Shahada-Ride/raw/apk/ride-mania.apk)** (version 1.5, about 2 MB, Android 7 or newer, works without internet)
 
 Open the file on your phone and tap Install. Android may ask you to allow installs from this source, because the app is not on the Play Store. If you already have the app, install this over it.
 
