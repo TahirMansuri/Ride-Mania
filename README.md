@@ -76,6 +76,8 @@ Cause too much trouble and the **traffic police** come after you.
 </tr>
 </table>
 
+<p align="center"><b>🚶 Get out and walk.</b> Wave down any vehicle in town, ask its owner nicely or just take it, and drive off: bike, auto, car, jeep, tractor, truck or bus.</p>
+
 <table>
 <tr><td>🗺️ <b>Full town map</b></td><td>Tap any place to get a route</td><td>📻 <b>Radio</b></td><td>Four stations with original tunes, or your own songs</td></tr>
 <tr><td>🗣️ <b>People talk back</b></td><td>In Marathi, Hindi and English</td><td>🎚️ <b>Your traffic</b></td><td>Set how crowded the roads are</td></tr>
@@ -101,6 +103,8 @@ Cause too much trouble and the **traffic police** come after you.
 | 🎺 **Horn** (hold it: people and animals move aside) | <kbd>H</kbd> | Horn button |
 | 👀 **Look around** | Move the mouse, or <kbd>Q</kbd> and <kbd>E</kbd>; wheel zooms | Drag on the picture |
 | 🎥 **Camera:** behind, above, driver seat | <kbd>C</kbd> | Camera button |
+| 🚶 **Get out, or get in** (stand next to any vehicle to ask for it) | <kbd>G</kbd> | Get out / Ask nicely |
+| 🔑 **Take a vehicle without asking** (the police will come) | <kbd>B</kbd> | Just take it |
 | 📻 **Next radio station** | <kbd>T</kbd> | Radio button |
 | 🗺️ **Full map** | <kbd>M</kbd> | Tap the small map |
 | 🔧 **Repair** | <kbd>F</kbd> | Repair button (shown when damaged) |
