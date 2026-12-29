@@ -8,7 +8,8 @@
 
 | नंबर | ब्रांच | कमिट | तारीख |
 | --- | --- | --- | --- |
-| 34 | `feature/34-apk-download` | यही ब्रांच | 29 दिसंबर 2026 |
+| 35 | `feature/35-web-live` | यही ब्रांच | 29 दिसंबर 2026 |
+| 34 | `feature/34-apk-download` | `7aecbbc` | 29 दिसंबर 2026 |
 | 33 | `docs/33-readme` | `274f5ed` | 26 दिसंबर 2026 |
 | 32 | `feature/32-crowd-settings` | `074b91c` | 24 दिसंबर 2026 |
 | 31 | `feature/31-wider-roads` | `7cc874f` | 24 दिसंबर 2026 |
@@ -42,6 +43,11 @@
 | 03 | `feature/03-map-repair-languages` | `7d53a5d` | 23 दिसंबर 2026 |
 | 02 | `feature/02-3d-horn-landscape` | `a81f7f9` | 23 दिसंबर 2026 |
 | 01 | `feature/01-base-game` | `22edf2c` | 23 दिसंबर 2026 |
+
+## 35: वेबसाइट की तैयारी
+
+- Cloudflare के लिए `wrangler.jsonc` और `.assetsignore`।
+- WhatsApp पर लिंक भेजने पर तस्वीर वाला प्रीव्यू।
 
 ## 34: APK का डाउनलोड
 
