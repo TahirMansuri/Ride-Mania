@@ -8,6 +8,7 @@
 
 | नंबर | ब्रांच | कमिट | तारीख |
 | --- | --- | --- | --- |
+| 43 | `feature/43-cricket-link` | यही ब्रांच | 30 दिसंबर 2026 |
 | 42 | `feature/42-play-store` | यही ब्रांच | 29 दिसंबर 2026 |
 | 41 | `feature/41-real-people` | यही ब्रांच | 29 दिसंबर 2026 |
 | 40 | `feature/40-real-player` | यही ब्रांच | 29 दिसंबर 2026 |
@@ -50,6 +51,10 @@
 | 03 | `feature/03-map-repair-languages` | `7d53a5d` | 23 दिसंबर 2026 |
 | 02 | `feature/02-3d-horn-landscape` | `a81f7f9` | 23 दिसंबर 2026 |
 | 01 | `feature/01-base-game` | `22edf2c` | 23 दिसंबर 2026 |
+
+## 43: README में Cricket Mania का नया पता
+
+- "Also play Cricket Mania" बटन अब https://cricket-mania.pages.dev पर जाता है।
 
 ## 42: Google Play की तैयारी (Android ऐप 1.4)
 
