@@ -9,3 +9,4 @@ tools
 *.md
 docs
 data
+app/*.py

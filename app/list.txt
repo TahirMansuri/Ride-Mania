@@ -1,0 +1,11 @@
+1 1
+2b5e84b050dcb50b28352f38d25bea578b4649b693ddb734782479d0dab5cb68 497937 index.html app/index.txt
+b209b948f140d16621eb21ac4e5e99283921250a7f8709e32a4450da74825245 1576217 man.js man.js
+0e0f79b9ea2e497cc0e1594551af2eb20bc1430cdd0db577d7139deefb47d606 779244 music.js music.js
+770cc348eb5cc83222743eb5b839b7199d18e09fe6e373c60c383946204a61e5 164766 sounds.js sounds.js
+3275ab1dfeb0fc8ec0d2f9f39186209b643f96ea8d2547390f9dea322aeb4fbc 1036483 voices.js voices.js
+273d4bb4d30d7f7011adfa11ee858b1d70a6b1f94cae89e6fa261ed8f1b8839a 4380 vendor/Baloo2-OFL.txt app/vendor/Baloo2-OFL.txt
+5fb797102a3b9462d5ad4b9e937660a8c6a888fa25556045806ff8f97bb9d9be 115148 vendor/baloo-2-devanagari-wght-normal.woff2 app/vendor/baloo-2-devanagari-wght-normal.woff2
+dfd52ee2e67ff597c9a47238d59adcee2b27d8adf9245e2d53a46dd73db99dde 27384 vendor/baloo-2-latin-ext-wght-normal.woff2 app/vendor/baloo-2-latin-ext-wght-normal.woff2
+26fb4610d4bc976d2584ca15e66c11465dbc1f267a10dca668fcb3080dfe59c1 33188 vendor/baloo-2-latin-wght-normal.woff2 app/vendor/baloo-2-latin-wght-normal.woff2
+170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa 669884 vendor/three.min.js app/vendor/three.min.js

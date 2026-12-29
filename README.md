@@ -138,7 +138,7 @@ git clone https://github.com/TahirMansuri/Ride-Mania.git
 > [!NOTE]
 > You need an internet connection, because Three.js and the font load from the web.
 
-**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Ride-Mania/raw/apk/ride-mania.apk) and open it on a phone with Android 7 or newer. It works without internet. To build it yourself, run `android/build.sh`; the tools it needs are listed at the top of the script.
+**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Ride-Mania/raw/apk/ride-mania.apk) and open it on a phone with Android 7 or newer. It works without internet, and fetches newer versions of the game from the website by itself. To build it yourself, run `android/build.sh`; the tools it needs are listed at the top of the script.
 
 <a name="code"></a>
 <p align="center"><img src="docs/h-code.png" alt="Inside the code" height="74"></p>
@@ -153,6 +153,7 @@ git clone https://github.com/TahirMansuri/Ride-Mania.git
 | 🛠️ `tools/` | `trace_map.py` made the map; the others pack voices, engines and music |
 | 🧍 `man.js` | True human models: the player, walkers, drivers, shopkeepers and police. Made by `tools/pack_man.py` and `tools/people/`. Without it simple figures are used |
 | 🤖 `android/` | Builds the Android app |
+| 🔄 `app/` | The game's file list for the Android app. Run `python3 app/bundle.py` before every commit that changes the game |
 | 💡 `IDEAS.md` | What may come next (in Hindi) |
 
 🏘️ **Want your own town?** Replace `MAP`, `PLACES`, `AREAS`, `ROADS` and `TOWN` in `index.html`. Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Hindi).
