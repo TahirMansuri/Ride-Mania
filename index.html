@@ -595,9 +595,11 @@ function paintAds(){const t=textTex(AW*2,AH*3,x=>ADS.forEach((d,i)=>{x.save();x.
    for(const y of [Y0-.25,top-.1])b.add('box',0,y,0,c.o*2,.22,.3,'#7d858c');b.add('box',0,Y,0,W+.24,H+.2,.24,'#3b4046');
    for(const s of [-1,1]){for(const k of [-.36,-.12,.12,.36])b.add('box',k*W,top+.02,s*.5,.07,.07,.9,'#6b737a').add('box',k*W,top-.02,s*.95,.7,.16,.22,'#f4efe2');
      sheet(q,new T.Matrix4().makeRotationY(rot+(s<0?Math.PI:0)).setPosition(c.X+Math.sin(rot)*s*.14,Y,c.Z+Math.cos(rot)*s*.14),W,H,(i*2+(s<0?1:0)+(i/3|0))%ADS.length,2,3)}};
- const used=[],far=c=>used.every(u=>Math.hypot(u.X-c.X,u.Z-c.Z)>85),take=c=>{used.push(c);put(c,used.length-1)};
+ const used=[],far=c=>used.every(u=>Math.hypot(u.X-c.X,u.Z-c.Z)>75),take=c=>{used.push(c);put(c,used.length-1)};
  for(const p of PLACES){if(used.length>=12)break;let best=null,bd=210;for(const c of cand){const d=Math.hypot(c.X-p.bx,c.Z-p.bz)+c.tight*9-c.e.c*12;if(d<bd&&far(c)){bd=d;best=c}}if(best)take(best)}
- while(used.length<12){let best=null,bs=0;for(const c of cand)if(far(c)){const v=density(c.X,c.Z)*(1+c.e.c*.3)/(1+c.tight*.1);if(v>bs){bs=v;best=c}}if(!best)break;take(best)}
+ // then one near every turn and crossing in the town, on the widest road there, nearest to the middle of the town first
+ const turns=nodes.filter(n=>density(n.x,n.z)>.3&&(n.out.length>2||n.out.length===2&&Math.abs(n.out[0].ux*n.out[1].ux+n.out[0].uz*n.out[1].uz)<.8)&&n.out.some(e=>e.c)).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));
+ for(const n of turns){if(used.length>=44)break;let best=null,bd=62;for(const c of cand){const d=Math.hypot(c.X-n.x,c.Z-n.z)+c.tight*3-c.e.c*7;if(d<bd&&used.every(u=>Math.hypot(u.X-c.X,u.Z-c.Z)>58)){bd=d;best=c}}if(best)take(best)}
  const m=new T.Mesh(b.geo(),solid);m.castShadow=true;scene.add(m);quadsMesh(q.p,q.u,adMat)}
 // roadside flex boards on bamboo posts, and paper flags across the market streets
 {const b=new Batch();let k=0;for(const e of edges)if(e.c>=2&&e.L>60){const A=nodes[e.a];for(let t=40;t<e.L-20;t+=170){const s=k++%2?1:-1,o=e.h+4.6,x=A.x+e.ux*t-e.uz*s*o,z=A.z+e.uz*t+e.ux*s*o,rot=Math.atan2(-e.ux*s,-e.uz*s)+.35*s;if(!fits(x,z,7,1.4,rot,1.4))continue;wall(x,z,3.3,.2,rot,6);sheet({p:bannerPos,u:bannerUv},new T.Matrix4().makeRotationY(rot).setPosition(x+Math.sin(rot)*.1,3.9,z+Math.cos(rot)*.1),6.4,3.2,k%8,2,4);sheet({p:bannerPos,u:bannerUv},new T.Matrix4().makeRotationY(rot+Math.PI).setPosition(x-Math.sin(rot)*.22,3.9,z-Math.cos(rot)*.22),6.4,3.2,(k+3)%8,2,4);b.at(x,0,z,rot).add('box',0,3.9,0,6.5,3.3,.08,'#c9bfa8');for(const q of [-3.1,0,3.1])b.add('cyl',q,2.8,-.12,.16,5.7,.16,'#b08d4f')}}
