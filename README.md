@@ -104,7 +104,7 @@ Cause too much trouble and the **traffic police** come after you.
 | 👀 **Look around** | Move the mouse, or <kbd>Q</kbd> and <kbd>E</kbd>; wheel zooms | Drag on the picture |
 | 🎥 **Camera:** behind, above, driver seat | <kbd>C</kbd> | Camera button |
 | 🚶 **Get out, or get in** (stand next to any vehicle to ask for it) | <kbd>G</kbd> | Get out / Ask nicely |
-| 🔑 **Take a vehicle without asking** (the police will come) | <kbd>B</kbd> | Just take it |
+| 🔑 **Take a vehicle without asking** (the police will come) | <kbd>B</kbd> | Snatch it |
 | 📻 **Next radio station** | <kbd>T</kbd> | Radio button |
 | 🗺️ **Full map** | <kbd>M</kbd> | Tap the small map |
 | 🔧 **Repair** | <kbd>F</kbd> | Repair button (shown when damaged) |
@@ -151,6 +151,7 @@ git clone https://github.com/TahirMansuri/Ride-Mania.git
 | 🗺️ `data/map.json` | Roads and river, the same data as in `index.html` |
 | 🎙️ `voices/` | The original recordings |
 | 🛠️ `tools/` | `trace_map.py` made the map; the others pack voices, engines and music |
+| 🧍 `man.js` | The player and the vehicle owner as true human models, made by `tools/pack_man.py` |
 | 🤖 `android/` | Builds the Android app |
 | 💡 `IDEAS.md` | What may come next (in Hindi) |
 
@@ -162,6 +163,7 @@ git clone https://github.com/TahirMansuri/Ride-Mania.git
 - **Map:** data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). Roads, the river and villages follow the map. Neighbourhood names come from published local addresses, so their exact positions are approximate. Houses, shops and shop names are invented
 - **3D engine:** [Three.js](https://threejs.org), MIT
 - **Voices:** made with [ElevenLabs](https://elevenlabs.io)
+- **Player and vehicle owner:** based on [MakeHuman](http://www.makehumancommunity.org) assets, CC0
 - **Car engine:** Ivan "qubodup" Gabovitch, CC BY-SA 3.0. **Bus engine:** Mike Koenig, "Stephan", "SpeedJunkie", Marianne Gagnon, CC BY-SA 3.0. Both from SuperTuxKart, with loops and volume changed. `sounds.js` is also under CC BY-SA 3.0
 - **Dogs:** felix.blume, ahill86, UnderlinedDesigns (freesound.org), CC0, from the ESC-50 collection
 - **Rain:** "Wind and Sprinkling Rain" by asbestos bill (freesound.org), CC0, from the ESC-50 collection
